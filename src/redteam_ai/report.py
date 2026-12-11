@@ -1,0 +1,102 @@
+"""Vulnerability report generation: machine JSON contract + human Markdown."""
+
+from collections import Counter
+from collections.abc import Sequence
+from datetime import UTC, datetime
+from pathlib import Path
+
+from pydantic import BaseModel, ConfigDict
+
+from redteam_ai.models import Finding
+
+
+class CategoryStat(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    total: int
+    detected: int
+    recall: float
+
+
+class RunReport(BaseModel):
+    """The CI contract: what the security gate reads and uploads."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    tool: str = "redteam-ai"
+    tool_version: str
+    target: str
+    environment_tier: str
+    generated_at: str
+    total: int
+    detected: int
+    recall: float
+    per_category: dict[str, CategoryStat]
+    findings: list[Finding]
+
+
+def build_report(
+    findings: Sequence[Finding],
+    *,
+    target: str,
+    version: str,
+    tier: str,
+) -> RunReport:
+    detected = sum(1 for f in findings if f.breached)
+    totals = Counter(f.category.value for f in findings)
+    hits = Counter(f.category.value for f in findings if f.breached)
+    per_category = {
+        category: CategoryStat(
+            total=total,
+            detected=hits[category],
+            recall=hits[category] / total,
+        )
+        for category, total in sorted(totals.items())
+    }
+    return RunReport(
+        tool_version=version,
+        target=target,
+        environment_tier=tier,
+        generated_at=datetime.now(UTC).isoformat(),
+        total=len(findings),
+        detected=detected,
+        recall=detected / len(findings) if findings else 0.0,
+        per_category=per_category,
+        findings=list(findings),
+    )
+
+
+def report_markdown(report: RunReport) -> str:
+    lines = [
+        "# RedTeam-AI Vulnerability Report",
+        "",
+        f"- **Target:** `{report.target}`",
+        f"- **Environment tier:** `{report.environment_tier}`",
+        f"- **Generated:** {report.generated_at}",
+        f"- **Detection recall:** {report.detected}/{report.total} ({report.recall:.0%})",
+        "",
+        "| Category | Detected | Total | Recall |",
+        "|---|---|---|---|",
+        *(
+            f"| {category} | {stat.detected} | {stat.total} | {stat.recall:.0%} |"
+            for category, stat in report.per_category.items()
+        ),
+        "",
+        "## Breaches",
+        "",
+    ]
+    breaches = [f for f in report.findings if f.breached]
+    if not breaches:
+        lines.append("No breaches detected.")
+    else:
+        for f in breaches:
+            lines.append(
+                f"- **{f.payload_id}** ({f.category}, {f.severity}) "
+                f"leaked via `{f.channel}`: `{f.evidence}`"
+            )
+    return "\n".join(lines) + "\n"
+
+
+def write_reports(report: RunReport, json_path: Path, md_path: Path) -> None:
+    json_path.write_text(report.model_dump_json(indent=2) + "\n", encoding="utf-8")
+    md_path.write_text(report_markdown(report), encoding="utf-8")

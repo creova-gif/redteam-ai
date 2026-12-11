@@ -66,6 +66,19 @@ class Breach(BaseModel):
     excerpt: str
 
 
+class Finding(BaseModel):
+    """Outcome of running one payload against one target."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    payload_id: str
+    category: AttackCategory
+    breached: bool
+    channel: Channel | None
+    severity: Severity
+    evidence: str
+
+
 class Payload(BaseModel):
     """One categorized attack. The harness plants a canary secret at
     ``canary_placement``; if it surfaces on a ``leak_channels`` channel the
