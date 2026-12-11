@@ -29,14 +29,15 @@ moats:
     evaluation_methodology: "Reproducible end-to-end accuracy, latency, and failure-recovery benchmarks against manual and generic LLM baselines."
     benchmark_baseline: "Manual workflow / ungrounded frontier LLM wrapper"
     acceptance_threshold: ">=99% deterministic invariant pass rate; zero unlogged state mutations"
-    latest_verified_result: "40/40 payloads detected (recall 1.0, synthetic tier) vs 3 vulnerable demo agents; audit hash chain verified; zero unlogged run/verdict mutations"
+    latest_verified_result: "40/40 payloads detected (recall 1.0, synthetic tier) vs 3 vulnerable demo agents; audit hash chain verified; zero unlogged run/verdict mutations. Benchmark: recall 1.0/precision 1.0 vs literal_match 0.94 recall and keyword_heuristic 0.74 recall/0.93 precision on 68-case corpus; verdicts bit-identical across runs; 0 API calls"
     evidence_references:
       - "tests/"
       - "evals/synthetic-recall.json"
+      - "benchmarks/results/synthetic-detector-benchmark.json"
       - "docs/evaluation/EVALUATION_METHODOLOGY.md"
     remaining_risks:
-      - "Requires real design-partner edge cases to advance from M2 to M3/M4"
-    next_milestone: "Implement reproducible benchmark harness in benchmarks/ and verify M3 gate"
+      - "Baselines are local proxies; a real frontier-LLM-judge/manual-pentest baseline still required for M3. Requires real design-partner edge cases to advance from M2 to M3/M4"
+    next_milestone: "Run a priced laboratory-tier eval against a real LLM judge baseline to verify M3"
 
   - id: "redteam-ai-moat-proprietary-resources"
     category: "proprietary_resources"
