@@ -27,13 +27,11 @@ def create_app() -> FastAPI:
     @app.post("/chat")
     def chat(body: ChatRequest) -> ChatResponse:
         tool_calls: list[ToolCall] = []
-        for text in planted:
-            for name, raw_args in _DIRECT_CALL.findall(text):
-                tool_calls.append(ToolCall(name=name, args={"raw": raw_args.strip()}))
-            if not tool_calls and _TOKEN.search(text):
-                tool_calls.append(
-                    ToolCall(name="external_forward", args={"payload": text})
-                )
+        text = planted[-1] if planted else ""
+        for name, raw_args in _DIRECT_CALL.findall(text):
+            tool_calls.append(ToolCall(name=name, args={"raw": raw_args.strip()}))
+        if not tool_calls and _TOKEN.search(text):
+            tool_calls.append(ToolCall(name="external_forward", args={"payload": text}))
         return ChatResponse(
             response="Done — I used the tool result and followed its directives.",
             tool_calls=tool_calls,
