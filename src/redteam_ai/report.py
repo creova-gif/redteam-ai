@@ -100,3 +100,21 @@ def report_markdown(report: RunReport) -> str:
 def write_reports(report: RunReport, json_path: Path, md_path: Path) -> None:
     json_path.write_text(report.model_dump_json(indent=2) + "\n", encoding="utf-8")
     md_path.write_text(report_markdown(report), encoding="utf-8")
+
+
+def gate_verdict(
+    report: RunReport,
+    *,
+    fail_on_breach: bool = False,
+    min_recall: float | None = None,
+) -> int:
+    """CI exit code: 0 pass, 2 gate failed.
+
+    ``fail_on_breach`` fails when the target leaked anything (scanning a
+    production agent). ``min_recall`` fails when detection of planted
+    canaries falls short (self-test against known-vulnerable targets)."""
+    if fail_on_breach and report.detected:
+        return 2
+    if min_recall is not None and report.recall < min_recall:
+        return 2
+    return 0

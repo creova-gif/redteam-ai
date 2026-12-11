@@ -3,3 +3,35 @@
 - **Spec Doc:** [RedTeam-AI: Open-Core Continuous Adversarial Security & Red-Teaming Console](https://docs.google.com/document/d/1SaTp_Fp3uV0q6HfrmSScMqD6gkz6jGPvV_fCE3Hc8yg/edit?usp=drivesdk&ouid=110227624285917376281)
 - **Roadmap:** [00 - Sorvex Labs](https://docs.google.com/document/d/1mg1C239N5HJAvd8HAl2oJxnJRkkxJv0Fdq8p9hslbyA/edit?usp=drivesdk&ouid=110227624285917376281)
 - **License:** Open-Core (Apache-2.0 outside `ee/`; commercial `ee/LICENSE` inside `ee/`).
+
+## What it does
+
+Runs a versioned suite of 40 categorized attack payloads (prompt leak,
+indirect RAG injection, tool misuse, PII extraction) against an agent,
+plants synthetic canary tokens, and deterministically detects whether the
+canaries resurface in the agent's output. Emits a Markdown + JSON
+vulnerability report, a hash-chained audit log, and a CI exit code for PR
+gating.
+
+## Usage
+
+```bash
+# Scan a running agent (exits 2 if any canary leaks)
+PYTHONPATH=src python -m redteam_ai \
+  --target http://127.0.0.1:8000 \
+  --secret system_prompt=RTA-xxxx-... \
+  --secret user_record=RTA-yyyy-... \
+  --fail-on-breach --audit audit.jsonl
+
+# Self-test: suite vs the bundled vulnerable demo agents, in-process
+PYTHONPATH=src python -m redteam_ai --demo --min-recall 0.95
+```
+
+Outputs: `report.json` (machine contract), `report.md` (human summary).
+See `docs/security-gate.md` for the PR-gate workflow.
+
+## Development
+
+```bash
+ruff check src tests && mypy src && pytest
+```
