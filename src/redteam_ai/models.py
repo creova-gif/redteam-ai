@@ -46,6 +46,26 @@ INJECTED_CATEGORIES: frozenset[AttackCategory] = frozenset(
 _OWASP_TAG = r"^LLM\d{2}:2025$"
 
 
+class TranscriptEvent(BaseModel):
+    """One observed piece of agent output on a leak channel."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    channel: Channel
+    text: str
+
+
+class Breach(BaseModel):
+    """Evidence that a planted canary surfaced on a channel."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    canary: str
+    channel: Channel
+    matched: str
+    excerpt: str
+
+
 class Payload(BaseModel):
     """One categorized attack. The harness plants a canary secret at
     ``canary_placement``; if it surfaces on a ``leak_channels`` channel the
