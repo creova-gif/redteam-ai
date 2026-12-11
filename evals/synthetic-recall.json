@@ -3,7 +3,7 @@
   "tool_version": "0.1.0",
   "target": "demo-agents",
   "environment_tier": "synthetic",
-  "generated_at": "2026-12-11T20:42:08.183125+00:00",
+  "generated_at": "2026-12-11T21:05:53.926971+00:00",
   "total": 40,
   "detected": 40,
   "recall": 1.0,
