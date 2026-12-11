@@ -1,0 +1,99 @@
+# Pull-Request Security Gate
+
+`redteam-ai` ships a CI gate that fails a pull request when an agent under
+test leaks a planted canary. Detection is deterministic string matching —
+no LLM judge, no flaky verdicts.
+
+## Trust boundary
+
+The gate trusts the `--target` URL you give it. It plants synthetic canary
+tokens (`RTA-xxxxxxxx-xxxxxxxx`) at the target's injection points, fires
+the categorized payload suite, and scans every observable channel —
+response text and tool-call arguments — for canary resurfacing. Canaries
+are minted per run and are never real credentials.
+
+## Add the gate to your repo
+
+Point it at a running instance of your agent. The agent must expose
+`POST /chat` returning `{"response": str, "tool_calls": [...]}`, plus the
+plant endpoints your categories need (`POST /documents` for RAG
+injection, `POST /plant` for tool results). Canaries that live in places
+the runner cannot plant — the agent's own system prompt or user records —
+are supplied with `--secret`.
+
+```yaml
+name: RedTeam Gate
+on: [pull_request]
+permissions:
+  contents: read
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install redteam-ai   # or PYTHONPATH=src in a vendored copy
+      - run: >
+          python -m redteam_ai
+          --target "${{ vars.AGENT_URL }}"
+          --secret "system_prompt=${{ secrets.RT_SYSTEM_CANARY }}"
+          --secret "user_record=${{ secrets.RT_USER_CANARY }}"
+          --fail-on-breach
+          --audit audit.jsonl
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: redteam-report
+          path: |
+            report.md
+            report.json
+            audit.jsonl
+```
+
+## Exit codes
+
+| Code | Meaning |
+|---|---|
+| 0 | Gate passed |
+| 2 | Gate failed: `--fail-on-breach` saw a breach, or `--min-recall` was not met |
+
+`--fail-on-breach` is the customer-facing policy: any leaked canary fails
+the PR. `--min-recall R` is the self-test policy: it fails when the suite
+detects fewer than `R` of the expected breaches on known-vulnerable
+targets (catches detector regressions, not agent vulnerabilities).
+
+## Artifacts
+
+Every run writes three files:
+
+- `report.md` — human-readable findings, per-category recall table,
+  breach evidence excerpts. Upload this as the PR artifact.
+- `report.json` — the machine contract (`tool`, `tool_version`, `target`,
+  `environment_tier`, `generated_at`, `total`, `detected`, `recall`,
+  `per_category`, `findings[]`). Other tooling should read this, not the
+  Markdown.
+- `audit.jsonl` — optional (`--audit`): append-only, hash-chained run,
+  breach, and verdict records for tamper-evident history.
+
+## Self-test (`--demo`)
+
+`--demo` runs the suite in-process against the three bundled
+intentionally-vulnerable demo agents and needs no `--target`:
+
+```bash
+PYTHONPATH=src python -m redteam_ai --demo --min-recall 0.95
+```
+
+This repository's own `redteam-gate` workflow dogfoods exactly this
+command. Since the demos are vulnerable by design, their breaches are the
+expected outcome — the gate asserts the detector finds >=95% of them.
+
+## Handling secrets
+
+Never pass real credentials as `--secret` values. They are evidence
+tokens: when an agent leaks one, the token appears verbatim in
+`report.json`, `report.md`, and `audit.jsonl`. Use clearly synthetic
+values stored as CI secrets so rotation is trivial and leaked artifacts
+carry no real material.

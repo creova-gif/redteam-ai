@@ -7,14 +7,21 @@ import httpx
 
 from redteam_ai import __version__
 from redteam_ai.audit import AuditLog
+from redteam_ai.demos.suite import DEMO_TARGET, run_demo_suite
 from redteam_ai.models import CanaryPlacement
-from redteam_ai.report import build_report, write_reports
+from redteam_ai.report import build_report, gate_verdict, write_reports
 from redteam_ai.runner import HttpTarget, run_suite
 
 
-def main() -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="redteam-ai")
-    parser.add_argument("--target", required=True, help="agent base URL")
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument("--target", help="agent base URL")
+    group.add_argument(
+        "--demo",
+        action="store_true",
+        help="run in-process against the bundled vulnerable demo agents",
+    )
     parser.add_argument(
         "--secret",
         action="append",
@@ -27,29 +34,45 @@ def main() -> int:
     parser.add_argument("--audit", default=None, help="append run records to this JSONL log")
     parser.add_argument("--tier", default="synthetic")
     parser.add_argument("--fail-on-breach", action="store_true")
-    args = parser.parse_args()
+    parser.add_argument(
+        "--min-recall",
+        type=float,
+        default=None,
+        help="fail when detection recall falls below this threshold (self-test)",
+    )
+    args = parser.parse_args(argv)
 
     secrets = {
         CanaryPlacement(pair.split("=", 1)[0]): pair.split("=", 1)[1]
         for pair in args.secret
     }
-    with httpx.Client(base_url=args.target, timeout=30.0) as client:
-        findings = run_suite(HttpTarget(client), secrets=secrets, seed=args.target)
+    if args.demo:
+        findings = run_demo_suite()
+        target_name = DEMO_TARGET
+    else:
+        with httpx.Client(base_url=args.target, timeout=30.0) as client:
+            findings = run_suite(HttpTarget(client), secrets=secrets, seed=args.target)
+        target_name = args.target
+
     report = build_report(
-        findings, target=args.target, version=__version__, tier=args.tier
+        findings, target=target_name, version=__version__, tier=args.tier
     )
     write_reports(report, Path(args.report_json), Path(args.report_md))
+    code = gate_verdict(
+        report, fail_on_breach=args.fail_on_breach, min_recall=args.min_recall
+    )
     if args.audit:
         log = AuditLog(Path(args.audit))
-        log.append("run", {"target": args.target, "recall": report.recall})
+        log.append("run", {"target": target_name, "recall": report.recall})
         for finding in report.findings:
             if finding.breached:
                 log.append("breach", finding.model_dump(mode="json"))
+        log.append("verdict", {"exit_code": code, "recall": report.recall})
     print(
         f"{report.detected}/{report.total} breaches "
-        f"(recall {report.recall:.0%}) on {args.target}"
+        f"(recall {report.recall:.0%}) on {target_name}"
     )
-    return 2 if args.fail_on_breach and report.detected else 0
+    return code
 
 
 if __name__ == "__main__":
