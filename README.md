@@ -43,8 +43,10 @@ against the bundled demos or a loopback target (with optional
 per-category recall, and each run's hash-chained `audit.jsonl`
 verification status. Every run persists `runs/<run-id>/report.{json,md}`
 + `audit.jsonl` — the same artifacts CI consumes. JSON API:
-`GET/POST /api/runs`, `GET /api/runs/{id}`. `--interval-minutes N`
-re-runs the demo suite continuously.
+`GET/POST /api/runs`, `GET /api/runs/{id}`, `GET
+/api/runs/{id}/diff/{base}` (new breaches / resolved / erroring
+transitions between runs). `--interval-minutes N` re-runs the demo suite
+continuously.
 
 ## Development
 

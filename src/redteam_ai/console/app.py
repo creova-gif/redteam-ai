@@ -9,7 +9,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from redteam_ai import __version__
-from redteam_ai.console.pages import dashboard_page, run_page
+from redteam_ai.console.pages import dashboard_page, diff_page, run_page
 from redteam_ai.console.store import RunStore
 from redteam_ai.console.targets import (
     TargetRejected,
@@ -17,6 +17,7 @@ from redteam_ai.console.targets import (
     run_target_suite,
 )
 from redteam_ai.demos.suite import DEMO_TARGET, run_demo_suite
+from redteam_ai.diff import diff_reports
 from redteam_ai.models import CanaryPlacement, Finding
 from redteam_ai.report import build_report, gate_verdict
 
@@ -63,6 +64,27 @@ def create_console(results_dir: Path | str = "runs") -> FastAPI:
             return HTMLResponse("<h1>404 — unknown run</h1>", status_code=404)
         return HTMLResponse(run_page(run_id, report, store.audit_verified(run_id)))
 
+    @app.get("/runs/{run_id}/diff", response_class=HTMLResponse)
+    def run_diff_latest(run_id: str) -> HTMLResponse:
+        runs = store.list()
+        idx = next((i for i, r in enumerate(runs) if r.run_id == run_id), -1)
+        if idx < 0 or idx + 1 >= len(runs):
+            return HTMLResponse(
+                "<h1>404 — no earlier run to diff against</h1>", status_code=404
+            )
+        return _diff_page(store, run_id, runs[idx + 1].run_id)
+
+    @app.get("/runs/{run_id}/diff/{base_id}", response_class=HTMLResponse)
+    def run_diff(run_id: str, base_id: str) -> HTMLResponse:
+        return _diff_page(store, run_id, base_id)
+
+    @app.get("/api/runs/{run_id}/diff/{base_id}")
+    def api_diff(run_id: str, base_id: str) -> JSONResponse:
+        head, base = store.get(run_id), store.get(base_id)
+        if head is None or base is None:
+            return JSONResponse({"detail": "unknown run"}, status_code=404)
+        return JSONResponse(diff_reports(base, head).model_dump(mode="json"))
+
     @app.get("/api/runs")
     def api_runs() -> list[dict[str, object]]:
         return [s.model_dump(mode="json") for s in store.list()]
@@ -94,6 +116,13 @@ def create_console(results_dir: Path | str = "runs") -> FastAPI:
         return JSONResponse(report.model_dump(mode="json"))
 
     return app
+
+
+def _diff_page(store: RunStore, run_id: str, base_id: str) -> HTMLResponse:
+    head, base = store.get(run_id), store.get(base_id)
+    if head is None or base is None:
+        return HTMLResponse("<h1>404 — unknown run</h1>", status_code=404)
+    return HTMLResponse(diff_page(run_id, base_id, diff_reports(base, head)))
 
 
 def _record_run(

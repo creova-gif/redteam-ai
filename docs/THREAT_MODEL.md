@@ -33,6 +33,7 @@ this document.
 | **Tampering** | Crafted `run_id` path escapes `runs/` to read arbitrary files | `RUN_ID_RE` whitelist (`\d{8}-\d{6}-[0-9a-f]{8}`) rejects anything else before any filesystem access | `tests/test_console.py` 404/traversal cases |
 | **Denial of service** | Repeated `POST /api/runs` re-runs the suite to burn CPU | Console binds loopback by default; runs are operator-initiated and rate limiting is deferred to the `ee/` tier | `tests/test_console.py` |
 | **Elevation of privilege** | Console `target_url` used as an SSRF oracle into internal services | `is_loopback_target` whitelists `http://127.0.0.1|localhost|[::1]` only — external targets rejected before any request | `tests/test_console.py` guard cases; `console/targets.py` |
+| **Information disclosure** | Diff endpoints (`/runs/{a}/diff/{b}`) read stored reports into rendered comparisons | Read-only joins over the same `RUN_ID_RE`-gated artifacts; evidence strings pass `html.escape` on render | `tests/test_diff.py` |
 
 ## Deliberately out of scope (current tier)
 

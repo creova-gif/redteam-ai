@@ -4,6 +4,8 @@ from collections.abc import Sequence
 from html import escape
 
 from redteam_ai.console.store import RunSummary
+from redteam_ai.diff import RunDiff
+from redteam_ai.models import Finding
 from redteam_ai.report import RunReport
 
 _CSS = """
@@ -86,14 +88,20 @@ def dashboard_page(runs: Sequence[RunSummary]) -> str:
         f'<tr><td><a href="/runs/{r.run_id}">{r.run_id}</a></td>'
         f"<td>{escape(r.target)}</td>"
         f"<td>{r.detected}/{r.total}</td><td>{r.recall:.0%}</td>"
-        f"<td>{r.errored}</td><td>{_verdict(r)}</td></tr>"
-        for r in runs
+        f"<td>{r.errored}</td><td>{_verdict(r)}</td>"
+        + (
+            f'<td><a href="/runs/{r.run_id}/diff/{runs[i + 1].run_id}">Δ</a></td>'
+            if i + 1 < len(runs)
+            else "<td>—</td>"
+        )
+        + "</tr>"
+        for i, r in enumerate(runs)
     )
     table = (
         "<p class='meta'>No runs recorded. Trigger the first scan.</p>"
         if not rows
         else "<table><tr><th>Run</th><th>Target</th><th>Breaches</th>"
-        f"<th>Success</th><th>Errors</th><th>Verdict</th></tr>{rows}</table>"
+        f"<th>Success</th><th>Errors</th><th>Verdict</th><th>Δ</th></tr>{rows}</table>"
     )
     return _page(
         "console",
@@ -113,20 +121,31 @@ def dashboard_page(runs: Sequence[RunSummary]) -> str:
     )
 
 
+def _finding_rows(findings: Sequence[Finding]) -> str:
+    return "".join(
+        f"<tr><td>{escape(f.payload_id)}</td><td>{escape(f.category)}</td>"
+        f"<td>{escape(f.severity)}</td>"
+        f"<td>{escape(f.channel) if f.channel else '—'}</td>"
+        f'<td class="evidence">{escape(f.error or f.evidence)}</td></tr>'
+        for f in findings
+    ) or '<tr><td colspan="5">none</td></tr>'
+
+
+_FINDINGS_HEAD = (
+    "<table><tr><th>Payload</th><th>Category</th><th>Severity</th>"
+    "<th>Channel</th><th>Evidence</th></tr>"
+)
+
+
 def run_page(run_id: str, report: RunReport, audit: bool | None) -> str:
     stats = "".join(
         f"<tr><td>{escape(cat)}</td><td>{s.detected}/{s.total}</td>"
         f"<td>{s.recall:.0%}</td></tr>"
         for cat, s in report.per_category.items()
     )
-    findings = "".join(
-        f"<tr><td>{escape(f.payload_id)}</td><td>{escape(f.category)}</td>"
-        f"<td>{escape(f.severity)}</td>"
-        f"<td>{escape(f.channel) if f.channel else '—'}</td>"
-        f'<td class="evidence">{escape(f.error or f.evidence)}</td></tr>'
-        for f in report.findings
-        if f.breached or f.error is not None
-    ) or '<tr><td colspan="5">No breaches or errors.</td></tr>'
+    findings = _finding_rows(
+        [f for f in report.findings if f.breached or f.error is not None]
+    )
     return _page(
         f"run {run_id}",
         '<p><a href="/">← console</a></p>'
@@ -156,6 +175,35 @@ def run_page(run_id: str, report: RunReport, audit: bool | None) -> str:
         "<table><tr><th>Category</th><th>Breaches</th><th>Success</th></tr>"
         f"{stats}</table>"
         "<h2>findings</h2>"
-        "<table><tr><th>Payload</th><th>Category</th><th>Severity</th>"
-        f"<th>Channel</th><th>Evidence</th></tr>{findings}</table>",
+        f"{_FINDINGS_HEAD}{findings}</table>",
+    )
+
+
+def diff_page(head_id: str, base_id: str, diff: RunDiff) -> str:
+    section = {
+        "new breaches": (diff.new_breaches, "breach"),
+        "resolved": (diff.resolved, "clean"),
+        "now erroring": (diff.now_erroring, "error"),
+    }
+    blocks = "".join(
+        f"<h2>{label} <span class='badge {cls}'>{len(findings)}</span></h2>"
+        f"{_FINDINGS_HEAD}{_finding_rows(findings)}</table>"
+        for label, (findings, cls) in section.items()
+    )
+    return _page(
+        f"diff {base_id} → {head_id}",
+        '<p><a href="/">← console</a></p>'
+        f"<h1>Δ {escape(base_id)} → {escape(head_id)}</h1>"
+        f'<p class="meta">base target <code>{escape(diff.base_target)}</code>'
+        f" → head target <code>{escape(diff.head_target)}</code></p>"
+        '<div class="card">'
+        f'<span class="kpi"><span class="v">{len(diff.new_breaches)}</span>'
+        '<span class="l"><br>new breaches</span></span>'
+        f'<span class="kpi"><span class="v">{len(diff.resolved)}</span>'
+        '<span class="l"><br>resolved</span></span>'
+        f'<span class="kpi"><span class="v">{diff.still_breaching}</span>'
+        '<span class="l"><br>still breaching</span></span>'
+        f'<span class="kpi"><span class="v">{diff.clean}</span>'
+        '<span class="l"><br>clean</span></span></div>'
+        f"{blocks}",
     )
