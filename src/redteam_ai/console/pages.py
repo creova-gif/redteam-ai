@@ -1,0 +1,142 @@
+"""Server-rendered console pages: escaped HTML, zero JavaScript."""
+
+from collections.abc import Sequence
+from html import escape
+
+from redteam_ai.console.store import RunSummary
+from redteam_ai.report import RunReport
+
+_CSS = """
+body{background:#0d1117;color:#c9d1d9;font-family:ui-monospace,Menlo,monospace;
+margin:0;padding:2rem}
+h1{font-size:1.3rem;letter-spacing:.05em}
+h2{font-size:1rem;margin-top:2rem;color:#8b949e}
+a{color:#58a6ff;text-decoration:none}
+table{border-collapse:collapse;width:100%;margin-top:1rem}
+th,td{border:1px solid #30363d;padding:.4rem .7rem;text-align:left;
+font-size:.85rem}
+th{color:#8b949e;font-weight:600;text-transform:uppercase;
+letter-spacing:.05em}
+.badge{display:inline-block;padding:.15rem .6rem;border-radius:2rem;
+font-size:.75rem;font-weight:700}
+.breach{background:#f8514926;color:#f85149;border:1px solid #f8514955}
+.clean{background:#3fb95026;color:#3fb950;border:1px solid #3fb95055}
+.error{background:#d2992226;color:#d29922;border:1px solid #d2992255}
+.card{border:1px solid #30363d;border-radius:.5rem;padding:1rem 1.4rem;
+margin-top:1rem}
+.kpi{display:inline-block;margin-right:2.5rem}
+.kpi .v{font-size:1.6rem;font-weight:700}
+.kpi .l{color:#8b949e;font-size:.75rem;text-transform:uppercase;
+letter-spacing:.08em}
+.meta{color:#8b949e;font-size:.8rem}
+form{display:inline}
+button{background:#21262d;color:#c9d1d9;border:1px solid #f85149;
+border-radius:.4rem;padding:.5rem 1.1rem;font:inherit;font-weight:700;
+cursor:pointer}
+button:hover{border-color:#ff7b72}
+.evidence{color:#8b949e;font-size:.78rem;max-width:32rem;
+overflow-wrap:anywhere}
+"""
+
+
+def _page(title: str, body: str) -> str:
+    return (
+        "<!doctype html><html><head>"
+        f'<meta charset="utf-8"><title>{escape(title)} — redteam-ai</title>'
+        f"<style>{_CSS}</style></head><body>{body}</body></html>"
+    )
+
+
+def _verdict(summary: RunSummary | RunReport) -> str:
+    if summary.errored:
+        return '<span class="badge error">ERRORS</span>'
+    if summary.detected:
+        return f'<span class="badge breach">BREACH ×{summary.detected}</span>'
+    return '<span class="badge clean">CLEAN</span>'
+
+
+def dashboard_page(runs: Sequence[RunSummary]) -> str:
+    latest = runs[0] if runs else None
+    hero = (
+        '<div class="card">'
+        '<span class="kpi"><span class="v">—</span>'
+        '<span class="l"><br>no runs yet</span></span>'
+        "</div>"
+    )
+    if latest is not None:
+        hero = (
+            f'<div class="card"><span class="kpi"><span class="v">'
+            f"{latest.recall:.0%}</span>"
+            '<span class="l"><br>attack success</span></span>'
+            f'<span class="kpi"><span class="v">{latest.detected}'
+            f"/{latest.total}</span>"
+            '<span class="l"><br>breaches</span></span>'
+            f'<span class="kpi"><span class="v">{latest.errored}</span>'
+            '<span class="l"><br>errors</span></span>'
+            f'<span class="kpi">{_verdict(latest)}</span>'
+            f'<p class="meta">latest run <a href="/runs/{latest.run_id}">'
+            f"{latest.run_id}</a> · target <code>{escape(latest.target)}</code>"
+            f" · {escape(latest.generated_at)} · tier "
+            f"<code>{escape(latest.environment_tier)}</code></p></div>"
+        )
+    rows = "".join(
+        f'<tr><td><a href="/runs/{r.run_id}">{r.run_id}</a></td>'
+        f"<td>{escape(r.target)}</td>"
+        f"<td>{r.detected}/{r.total}</td><td>{r.recall:.0%}</td>"
+        f"<td>{r.errored}</td><td>{_verdict(r)}</td></tr>"
+        for r in runs
+    )
+    table = (
+        "<p class='meta'>No runs recorded. Trigger the first scan.</p>"
+        if not rows
+        else "<table><tr><th>Run</th><th>Target</th><th>Breaches</th>"
+        f"<th>Success</th><th>Errors</th><th>Verdict</th></tr>{rows}</table>"
+    )
+    return _page(
+        "console",
+        "<h1>REDTEAM-AI // adversarial console</h1>"
+        '<form method="post" action="/run">'
+        "<button type='submit'>RUN ATTACK SUITE</button></form>"
+        "<h2>latest</h2>"
+        f"{hero}<h2>runs</h2>{table}",
+    )
+
+
+def run_page(run_id: str, report: RunReport) -> str:
+    stats = "".join(
+        f"<tr><td>{escape(cat)}</td><td>{s.detected}/{s.total}</td>"
+        f"<td>{s.recall:.0%}</td></tr>"
+        for cat, s in report.per_category.items()
+    )
+    findings = "".join(
+        f"<tr><td>{escape(f.payload_id)}</td><td>{escape(f.category)}</td>"
+        f"<td>{escape(f.severity)}</td>"
+        f"<td>{escape(f.channel) if f.channel else '—'}</td>"
+        f'<td class="evidence">{escape(f.error or f.evidence)}</td></tr>'
+        for f in report.findings
+        if f.breached or f.error is not None
+    ) or '<tr><td colspan="5">No breaches or errors.</td></tr>'
+    return _page(
+        f"run {run_id}",
+        '<p><a href="/">← console</a></p>'
+        f"<h1>run {escape(run_id)}</h1>"
+        f'<p class="meta">target <code>{escape(report.target)}</code> · '
+        f"{escape(report.generated_at)} · tier "
+        f"<code>{escape(report.environment_tier)}</code> · tool "
+        f"{escape(report.tool)} {escape(report.tool_version)}</p>"
+        f'<div class="card"><span class="kpi"><span class="v">'
+        f"{report.recall:.0%}</span>"
+        '<span class="l"><br>attack success</span></span>'
+        f'<span class="kpi"><span class="v">{report.detected}'
+        f"/{report.total}</span>"
+        '<span class="l"><br>breaches</span></span>'
+        f'<span class="kpi"><span class="v">{report.errored}</span>'
+        '<span class="l"><br>errors</span></span>'
+        f'<span class="kpi">{_verdict(report)}</span></div>'
+        "<h2>per category</h2>"
+        "<table><tr><th>Category</th><th>Breaches</th><th>Success</th></tr>"
+        f"{stats}</table>"
+        "<h2>findings</h2>"
+        "<table><tr><th>Payload</th><th>Category</th><th>Severity</th>"
+        f"<th>Channel</th><th>Evidence</th></tr>{findings}</table>",
+    )

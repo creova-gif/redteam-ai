@@ -77,28 +77,30 @@ moats:
   - id: "redteam-ai-moat-brand-trust"
     category: "brand_trust"
     priority: "supporting"
-    maturity_gate: "M1"
+    maturity_gate: "M2"
     strategic_objective: "Embed security, privacy, transparency, and verifiable auditability directly into every workflow."
     competitive_hypothesis: "Enterprise and regulated buyers choose verifiable, transparent, data-portable systems over opaque black-box tools."
     associated_capabilities:
       - "STRIDE threat model and security-by-design controls"
       - "Exportable, portable customer data and honest benchmark reporting"
-    implementation_status: "Threat model and security policy established; runtime controls in progress"
+    implementation_status: "Prototype: verifiable run artifacts, hash-chained audit log, and a console serving the same contract CI consumes"
     research_dependencies: []
     code_locations:
       - "docs/THREAT_MODEL.md"
       - "SECURITY.md"
+      - "src/redteam_ai/console/"
     required_datasets: []
     ip_implications: "Open auditability builds institutional procurement velocity"
     commercial_value: "Shortens enterprise security review and unlocks regulated buyer tiers."
     evaluation_methodology: "Automated security/invariant test suite and threat-model control coverage"
     benchmark_baseline: "Unverified startup MVP"
     acceptance_threshold: "100% critical/high STRIDE mitigations covered by automated tests"
-    latest_verified_result: "STRIDE threat model landed with per-mitigation test mapping; PR security gate live (dogfooded) in .github/workflows/redteam-gate.yml"
+    latest_verified_result: "STRIDE threat model landed with per-mitigation test mapping; PR security gate live (dogfooded) in .github/workflows/redteam-gate.yml; console serves run artifacts with XSS/traversal coverage per THREAT_MODEL rows"
     evidence_references:
       - "docs/THREAT_MODEL.md"
       - "docs/security-gate.md"
       - "SECURITY.md"
+      - "tests/test_console.py"
     remaining_risks:
       - "Requires independent security review prior to M4 commercial launch"
     next_milestone: "Extend STRIDE coverage to any new channels/endpoints; independent security review before M4"

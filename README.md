@@ -30,6 +30,18 @@ PYTHONPATH=src python -m redteam_ai --demo --min-recall 0.95
 Outputs: `report.json` (machine contract), `report.md` (human summary).
 See `docs/security-gate.md` for the PR-gate workflow.
 
+## Console
+
+```bash
+PYTHONPATH=src python -m redteam_ai.console --port 8420
+```
+
+Serves a dashboard at `http://127.0.0.1:8420`: trigger a suite run,
+browse per-run verdicts, breach evidence, and per-category recall. Each
+run persists as `runs/<run-id>/report.{json,md}` — the same artifacts CI
+consumes. JSON API: `GET/POST /api/runs`, `GET /api/runs/{id}`. Runs hit
+the bundled demo agents only; arbitrary-target scanning is not exposed.
+
 ## Development
 
 ```bash
