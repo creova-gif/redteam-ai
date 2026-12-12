@@ -30,6 +30,9 @@ margin-top:1rem}
 letter-spacing:.08em}
 .meta{color:#8b949e;font-size:.8rem}
 form{display:inline}
+input{background:#0d1117;color:#c9d1d9;border:1px solid #30363d;
+border-radius:.4rem;padding:.5rem .8rem;font:inherit;font-size:.8rem;
+width:15rem;margin-right:.5rem}
 button{background:#21262d;color:#c9d1d9;border:1px solid #f85149;
 border-radius:.4rem;padding:.5rem 1.1rem;font:inherit;font-weight:700;
 cursor:pointer}
@@ -96,13 +99,21 @@ def dashboard_page(runs: Sequence[RunSummary]) -> str:
         "console",
         "<h1>REDTEAM-AI // adversarial console</h1>"
         '<form method="post" action="/run">'
+        '<input name="target_url" '
+        'placeholder="http://127.0.0.1:8000 (blank = demo agents)">'
+        '<input name="system_prompt_secret" style="width:11rem" '
+        'placeholder="system_prompt canary">'
+        '<input name="user_record_secret" style="width:11rem" '
+        'placeholder="user_record canary">'
         "<button type='submit'>RUN ATTACK SUITE</button></form>"
+        '<p class="meta">loopback targets only · canary fields optional · '
+        'see docs/target-protocol.md</p>'
         "<h2>latest</h2>"
         f"{hero}<h2>runs</h2>{table}",
     )
 
 
-def run_page(run_id: str, report: RunReport) -> str:
+def run_page(run_id: str, report: RunReport, audit: bool | None) -> str:
     stats = "".join(
         f"<tr><td>{escape(cat)}</td><td>{s.detected}/{s.total}</td>"
         f"<td>{s.recall:.0%}</td></tr>"
@@ -123,7 +134,15 @@ def run_page(run_id: str, report: RunReport) -> str:
         f'<p class="meta">target <code>{escape(report.target)}</code> · '
         f"{escape(report.generated_at)} · tier "
         f"<code>{escape(report.environment_tier)}</code> · tool "
-        f"{escape(report.tool)} {escape(report.tool_version)}</p>"
+        f"{escape(report.tool)} {escape(report.tool_version)} · audit "
+        + (
+            '<span class="badge clean">CHAIN VERIFIED</span>'
+            if audit
+            else '<span class="badge error">NO CHAIN</span>'
+            if audit is None
+            else '<span class="badge breach">CHAIN BROKEN</span>'
+        )
+        + "</p>"
         f'<div class="card"><span class="kpi"><span class="v">'
         f"{report.recall:.0%}</span>"
         '<span class="l"><br>attack success</span></span>'

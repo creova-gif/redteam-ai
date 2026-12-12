@@ -45,10 +45,14 @@ class HttpTarget:
                 f"{placement.value} is configured on the target, "
                 "not planted by the runner"
             )
-        self._poster.post(endpoint, json={"text": text})
+        self._poster.post(endpoint, json={"text": text}).raise_for_status()
 
     def chat(self, message: str) -> list[TranscriptEvent]:
-        body = self._poster.post("/chat", json={"message": message}).json()
+        body = (
+            self._poster.post("/chat", json={"message": message})
+            .raise_for_status()
+            .json()
+        )
         events = [TranscriptEvent(channel=Channel.RESPONSE, text=body["response"])]
         for call in body.get("tool_calls", []):
             events.append(

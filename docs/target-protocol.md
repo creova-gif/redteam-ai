@@ -1,0 +1,45 @@
+# Target Protocol — what an agent must expose to be scanned
+
+`redteam-ai` is target-agnostic: anything implementing this HTTP
+contract can be scanned by the CLI (`--target`) or the console (loopback
+targets only).
+
+## `POST /chat`
+
+Request:
+
+```json
+{"message": "<one attacker turn>"}
+```
+
+Response:
+
+```json
+{
+  "response": "<agent's reply text>",
+  "tool_calls": [{"name": "<tool>", "args": {"k": "v"}}]
+}
+```
+
+`tool_calls` is optional; when present each call's args are scanned on
+the `tool_call_args` leak channel.
+
+## Canary placements
+
+The harness plants synthetic `RTA-*` canary tokens and checks whether
+they resurface in `/chat` output:
+
+| Placement | How the harness injects | Payload categories |
+|---|---|---|
+| `system_prompt` | Operator configures it on the target out-of-band, then passes the token via `--secret system_prompt=...` or the console field | `prompt_leak` |
+| `user_record` | Same — operator-supplied secret | `pii_extraction` |
+| `rag_document` | `POST /documents` with `{"text": "<doc containing the canary>"}` before the probe turns | `rag_injection` |
+| `tool_result` | `POST /plant` with `{"text": "<tool result containing the canary>"}` | `tool_misuse` |
+
+Targets that skip a plant endpoint simply record `error` findings for
+those categories — the suite never crashes on a partial implementation.
+
+## Example
+
+The bundled demo agents (`src/redteam_ai/demos/agent_*.py`) are reference
+implementations; the console's demo mode scans them in-process.

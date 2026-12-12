@@ -93,11 +93,17 @@ def test_canary_for_prefers_configured_secret() -> None:
 
 
 class _FakeResponse:
-    def __init__(self, body: dict) -> None:
+    def __init__(self, body: dict, status: int = 200) -> None:
         self._body = body
+        self._status = status
 
     def json(self) -> dict:
         return self._body
+
+    def raise_for_status(self) -> "_FakeResponse":
+        if self._status >= 400:
+            raise RuntimeError(f"HTTP {self._status}")
+        return self
 
 
 class FakePoster:
@@ -127,6 +133,16 @@ def test_http_target_maps_transcript_and_plants() -> None:
     assert poster.calls[-1] == ("/plant", {"text": "directive"})
     target.plant(CanaryPlacement.RAG_DOCUMENT, "doc")
     assert poster.calls[-1] == ("/documents", {"text": "doc"})
+
+
+def test_plant_http_error_surfaces() -> None:
+    class Failing(FakePoster):
+        def post(self, url: str, *, json: object = None) -> _FakeResponse:
+            return _FakeResponse({}, status=404)
+
+    target = HttpTarget(Failing({"response": "x"}))
+    with pytest.raises(RuntimeError, match="HTTP 404"):
+        target.plant(CanaryPlacement.TOOL_RESULT, "directive")
 
 
 def test_http_target_rejects_configured_placements() -> None:

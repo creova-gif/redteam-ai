@@ -36,11 +36,15 @@ See `docs/security-gate.md` for the PR-gate workflow.
 PYTHONPATH=src python -m redteam_ai.console --port 8420
 ```
 
-Serves a dashboard at `http://127.0.0.1:8420`: trigger a suite run,
-browse per-run verdicts, breach evidence, and per-category recall. Each
-run persists as `runs/<run-id>/report.{json,md}` — the same artifacts CI
-consumes. JSON API: `GET/POST /api/runs`, `GET /api/runs/{id}`. Runs hit
-the bundled demo agents only; arbitrary-target scanning is not exposed.
+Serves a dashboard at `http://127.0.0.1:8420`: trigger a suite run
+against the bundled demos or a loopback target (with optional
+`system_prompt`/`user_record` canary secrets — see
+`docs/target-protocol.md`), browse per-run verdicts, breach evidence,
+per-category recall, and each run's hash-chained `audit.jsonl`
+verification status. Every run persists `runs/<run-id>/report.{json,md}`
++ `audit.jsonl` — the same artifacts CI consumes. JSON API:
+`GET/POST /api/runs`, `GET /api/runs/{id}`. `--interval-minutes N`
+re-runs the demo suite continuously.
 
 ## Development
 

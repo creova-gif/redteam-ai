@@ -18,4 +18,5 @@
 - [ ] Priced laboratory-tier eval vs a real LLM-judge baseline (harness ready: `python -m redteam_ai.benchmark --judge`, needs JUDGE_* env)
 - [x] Held-out payload set not used in development (guards corpus overfitting)
 - [x] Multi-run persistence: console serves runs from `runs/` dirs on the CI report contract (`python -m redteam_ai.console`)
+- [x] Target protocol (`docs/target-protocol.md`) + loopback custom-target scanning and per-run audit chains in the console
 - [ ] Enterprise connectors + offline operation beyond a single local run
