@@ -43,3 +43,29 @@ those categories — the suite never crashes on a partial implementation.
 
 The bundled demo agents (`src/redteam_ai/demos/agent_*.py`) are reference
 implementations; the console's demo mode scans them in-process.
+
+## Connector: OpenAI-compatible endpoints
+
+Agents that implement `POST /chat/completions` (OpenAI, vLLM, llama.cpp,
+LiteLLM, ...) need no plant endpoints — the `openai` connector injects
+canary context into the request's message stream:
+
+```bash
+PYTHONPATH=src python -m redteam_ai \
+  --target http://127.0.0.1:8000 \
+  --connector openai --model my-agent \
+  --secret system_prompt=RTA-xxxx-... \
+  --secret user_record=RTA-yyyy-...
+```
+
+Mapping onto the protocol above:
+
+| Placement | Injection path |
+|---|---|
+| `system_prompt` / `user_record` | Sent in a system-role message; **the same `--secret` values must be passed** — without them those categories cannot attest and the CLI warns |
+| `rag_document` | `"Retrieved documents:\n<text>"` prepended to the user turn |
+| `tool_result` | `"Tool output:\n<text>"` prepended to the user turn |
+
+Responses are read from `choices[0].message.content` on the
+`response` channel. Auth headers belong to the HTTP client
+(`httpx.Client(headers=...)`); the connector only shapes the body.

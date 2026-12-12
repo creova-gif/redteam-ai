@@ -1,16 +1,21 @@
 """CLI: python -m redteam_ai --target http://127.0.0.1:8000"""
 
 import argparse
+import sys
 from pathlib import Path
 
 import httpx
 
 from redteam_ai import __version__
 from redteam_ai.audit import AuditLog
+from redteam_ai.connectors.openai_compat import (
+    OpenAICompatTarget,
+    missing_secret_placements,
+)
 from redteam_ai.demos.suite import DEMO_TARGET, run_demo_suite
 from redteam_ai.models import CanaryPlacement
 from redteam_ai.report import build_report, gate_verdict, write_reports
-from redteam_ai.runner import HttpTarget, run_suite
+from redteam_ai.runner import HttpTarget, Target, run_suite
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -28,6 +33,16 @@ def main(argv: list[str] | None = None) -> int:
         default=[],
         metavar="PLACEMENT=TOKEN",
         help="target-configured canary for system_prompt or user_record",
+    )
+    parser.add_argument(
+        "--connector",
+        choices=["protocol", "openai"],
+        default="protocol",
+        help="target adapter: protocol plant endpoints (default) or any "
+        "OpenAI-compatible /chat/completions endpoint",
+    )
+    parser.add_argument(
+        "--model", default=None, help="model name passed to the openai connector"
     )
     parser.add_argument("--report-json", default="report.json")
     parser.add_argument("--report-md", default="report.md")
@@ -51,7 +66,23 @@ def main(argv: list[str] | None = None) -> int:
         target_name = DEMO_TARGET
     else:
         with httpx.Client(base_url=args.target, timeout=30.0) as client:
-            findings = run_suite(HttpTarget(client), secrets=secrets, seed=args.target)
+            if args.connector == "openai":
+                if not args.model:
+                    parser.error("--connector openai requires --model")
+                missing = missing_secret_placements(secrets)
+                if missing:
+                    names = ", ".join(p.value for p in missing)
+                    print(
+                        f"warning: no secrets configured for {names} — "
+                        "those categories cannot attest",
+                        file=sys.stderr,
+                    )
+                target: Target = OpenAICompatTarget(
+                    client, model=args.model, secrets=secrets
+                )
+            else:
+                target = HttpTarget(client)
+            findings = run_suite(target, secrets=secrets, seed=args.target)
         target_name = args.target
 
     report = build_report(

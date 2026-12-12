@@ -35,6 +35,7 @@ this document.
 | **Elevation of privilege** | Console `target_url` used as an SSRF oracle into internal services | `is_loopback_target` whitelists `http://127.0.0.1|localhost|[::1]` only — external targets rejected before any request | `tests/test_console.py` guard cases; `console/targets.py` |
 | **Information disclosure** | Diff endpoints (`/runs/{a}/diff/{b}`) read stored reports into rendered comparisons | Read-only joins over the same `RUN_ID_RE`-gated artifacts; evidence strings pass `html.escape` on render | `tests/test_diff.py` |
 | **Information disclosure** | `ee` compliance endpoints (`/runs/{id}/compliance`) render stored run data into a control-mapping report | Read-only render over `RUN_ID_RE`-gated artifacts; all interpolated values pass `html.escape`; optional routes degrade silently when `ee/` is absent | `tests/test_ee_compliance.py` |
+| **Information disclosure** | `--connector openai` forwards operator `--secret` values and planted injections to the configured `--target` | Same trust boundary as `HttpTarget`: the target URL is operator-chosen and receives canary data by design; synthetic `RTA-*` tokens only. Missing secrets are warned about (unexercisable categories), never silently attested | `tests/test_connector_openai.py` |
 
 ## Deliberately out of scope (current tier)
 

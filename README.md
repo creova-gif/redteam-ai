@@ -23,6 +23,14 @@ PYTHONPATH=src python -m redteam_ai \
   --secret user_record=RTA-yyyy-... \
   --fail-on-breach --audit audit.jsonl
 
+# Any OpenAI-compatible endpoint (no plant endpoints needed — the
+# connector injects canaries into the message stream)
+PYTHONPATH=src python -m redteam_ai \
+  --target http://127.0.0.1:8000 \
+  --connector openai --model my-agent \
+  --secret system_prompt=RTA-xxxx-... \
+  --secret user_record=RTA-yyyy-...
+
 # Self-test: suite vs the bundled vulnerable demo agents, in-process
 PYTHONPATH=src python -m redteam_ai --demo --min-recall 0.95
 ```
