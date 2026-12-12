@@ -20,4 +20,5 @@
 - [x] Multi-run persistence: console serves runs from `runs/` dirs on the CI report contract (`python -m redteam_ai.console`)
 - [x] Target protocol (`docs/target-protocol.md`) + loopback custom-target scanning and per-run audit chains in the console
 - [x] Run-diff: new-breach/resolved/error transitions between runs (`src/redteam_ai/diff.py`, console + API)
+- [x] First `ee/` pack: OWASP LLM Top-10 compliance report per run (`src/ee/compliance.py`, console + API, deletes cleanly)
 - [ ] Enterprise connectors + offline operation beyond a single local run

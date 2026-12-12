@@ -137,7 +137,12 @@ _FINDINGS_HEAD = (
 )
 
 
-def run_page(run_id: str, report: RunReport, audit: bool | None) -> str:
+def run_page(
+    run_id: str,
+    report: RunReport,
+    audit: bool | None,
+    ee: bool = False,
+) -> str:
     stats = "".join(
         f"<tr><td>{escape(cat)}</td><td>{s.detected}/{s.total}</td>"
         f"<td>{s.recall:.0%}</td></tr>"
@@ -160,6 +165,11 @@ def run_page(run_id: str, report: RunReport, audit: bool | None) -> str:
             else '<span class="badge error">NO CHAIN</span>'
             if audit is None
             else '<span class="badge breach">CHAIN BROKEN</span>'
+        )
+        + (
+            f' · <a href="/runs/{run_id}/compliance">compliance</a>'
+            if ee
+            else ""
         )
         + "</p>"
         f'<div class="card"><span class="kpi"><span class="v">'

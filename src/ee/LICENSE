@@ -1,0 +1,11 @@
+RedTeam-AI Enterprise License
+
+Copyright (c) 2026 Creova. All rights reserved.
+
+The contents of this directory ("ee/") are the commercial, enterprise
+tier of RedTeam-AI. They are NOT licensed under Apache-2.0.
+
+Use, reproduction, or distribution of the contents of this directory
+requires a separate commercial license agreement with Creova. Running
+the open-core harness (everything outside this directory) requires no
+such license and remains Apache-2.0.

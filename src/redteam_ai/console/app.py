@@ -19,7 +19,15 @@ from redteam_ai.console.targets import (
 from redteam_ai.demos.suite import DEMO_TARGET, run_demo_suite
 from redteam_ai.diff import diff_reports
 from redteam_ai.models import CanaryPlacement, Finding
+from redteam_ai.payloads_loader import load_payloads
 from redteam_ai.report import build_report, gate_verdict
+
+try:
+    from ee.compliance import compliance_page, compliance_report
+except ImportError:
+    _EE = False
+else:
+    _EE = True
 
 
 class TriggerRequest(BaseModel):
@@ -62,7 +70,9 @@ def create_console(results_dir: Path | str = "runs") -> FastAPI:
         report = store.get(run_id)
         if report is None:
             return HTMLResponse("<h1>404 — unknown run</h1>", status_code=404)
-        return HTMLResponse(run_page(run_id, report, store.audit_verified(run_id)))
+        return HTMLResponse(
+            run_page(run_id, report, store.audit_verified(run_id), ee=_EE)
+        )
 
     @app.get("/runs/{run_id}/diff", response_class=HTMLResponse)
     def run_diff_latest(run_id: str) -> HTMLResponse:
@@ -84,6 +94,30 @@ def create_console(results_dir: Path | str = "runs") -> FastAPI:
         if head is None or base is None:
             return JSONResponse({"detail": "unknown run"}, status_code=404)
         return JSONResponse(diff_reports(base, head).model_dump(mode="json"))
+
+    if _EE:
+
+        @app.get("/runs/{run_id}/compliance", response_class=HTMLResponse)
+        def run_compliance(run_id: str) -> HTMLResponse:
+            report = store.get(run_id)
+            if report is None:
+                return HTMLResponse(
+                    "<h1>404 — unknown run</h1>", status_code=404
+                )
+            return HTMLResponse(
+                compliance_page(
+                    run_id, compliance_report(report, load_payloads())
+                )
+            )
+
+        @app.get("/api/runs/{run_id}/compliance")
+        def api_compliance(run_id: str) -> JSONResponse:
+            report = store.get(run_id)
+            if report is None:
+                return JSONResponse({"detail": "unknown run"}, status_code=404)
+            return JSONResponse(
+                compliance_report(report, load_payloads()).model_dump(mode="json")
+            )
 
     @app.get("/api/runs")
     def api_runs() -> list[dict[str, object]]:

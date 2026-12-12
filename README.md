@@ -46,7 +46,10 @@ verification status. Every run persists `runs/<run-id>/report.{json,md}`
 `GET/POST /api/runs`, `GET /api/runs/{id}`, `GET
 /api/runs/{id}/diff/{base}` (new breaches / resolved / erroring
 transitions between runs). `--interval-minutes N` re-runs the demo suite
-continuously.
+continuously. When the `ee/` pack is installed, each run also gets an
+OWASP LLM Top-10 compliance page + `GET /api/runs/{id}/compliance`
+(pass / fail / partial / untested per control — an untested control is
+never reported as passing).
 
 ## Development
 
