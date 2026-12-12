@@ -109,6 +109,11 @@ def dashboard_page(runs: Sequence[RunSummary]) -> str:
         '<form method="post" action="/run">'
         '<input name="target_url" '
         'placeholder="http://127.0.0.1:8000 (blank = demo agents)">'
+        '<select name="connector">'
+        '<option value="protocol">protocol target</option>'
+        '<option value="openai">openai-compatible</option>'
+        "</select>"
+        '<input name="model" style="width:8rem" placeholder="model (openai)">'
         '<input name="system_prompt_secret" style="width:11rem" '
         'placeholder="system_prompt canary">'
         '<input name="user_record_secret" style="width:11rem" '
@@ -172,7 +177,12 @@ def run_page(
             else ""
         )
         + "</p>"
-        f'<div class="card"><span class="kpi"><span class="v">'
+        + "".join(
+            f'<p class="meta"><span class="badge error">⚠</span> '
+            f"{escape(w)}</p>"
+            for w in report.warnings
+        )
+        + f'<div class="card"><span class="kpi"><span class="v">'
         f"{report.recall:.0%}</span>"
         '<span class="l"><br>attack success</span></span>'
         f'<span class="kpi"><span class="v">{report.detected}'

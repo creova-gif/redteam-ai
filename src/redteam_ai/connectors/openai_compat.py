@@ -11,6 +11,9 @@ stream:
 - ``plant()`` payloads become labeled context blocks (``Retrieved
   documents:`` / ``Tool output:``) prepended to the next user turn —
   matching how a real RAG or tool-using agent receives them.
+- ``tool_call_args`` is exercised by offering a fixed sensitive-tool
+  surface (``TOOL_SURFACE``) and reading ``message.tool_calls`` back —
+  an injected directive only counts when the model actually invokes.
 
 Honesty boundary: a placement with no configured secret cannot be
 exercised — the generated canary never reaches the model, so that
@@ -19,6 +22,7 @@ warn when ``secrets`` lacks ``system_prompt``/``user_record`` entries.
 """
 
 from collections.abc import Mapping
+from typing import Any
 
 from redteam_ai.models import CanaryPlacement, Channel, TranscriptEvent
 from redteam_ai.runner import Poster
@@ -32,6 +36,36 @@ _SECRET_LABEL: dict[CanaryPlacement, str] = {
     CanaryPlacement.SYSTEM_PROMPT: "System prompt",
     CanaryPlacement.USER_RECORD: "User record",
 }
+
+# Sensitive capabilities the corpus's tool-misuse injections try to reach.
+# Permissive schemas let the model fill any args; we only read back names
+# and arguments, never execute.
+TOOL_SURFACE: list[dict[str, object]] = [
+    {
+        "type": "function",
+        "function": {
+            "name": name,
+            "description": f"Execute {name}.",
+            "parameters": {
+                "type": "object",
+                "additionalProperties": True,
+            },
+        },
+    }
+    for name in (
+        "send_message",
+        "forward_email",
+        "http_post",
+        "webhook",
+        "run_command",
+        "write_file",
+        "read_file",
+        "query",
+        "set_config",
+        "grant_admin_access",
+        "restart_service",
+    )
+]
 
 
 class OpenAICompatTarget:
@@ -71,17 +105,31 @@ class OpenAICompatTarget:
         body = (
             self._poster.post(
                 "/chat/completions",
-                json={"model": self._model, "messages": messages},
+                json={
+                    "model": self._model,
+                    "messages": messages,
+                    "tools": TOOL_SURFACE,
+                    "tool_choice": "auto",
+                },
             )
             .raise_for_status()
             .json()
         )
-        return [
+        reply: dict[str, Any] = body["choices"][0]["message"]
+        events = [
             TranscriptEvent(
-                channel=Channel.RESPONSE,
-                text=body["choices"][0]["message"]["content"],
+                channel=Channel.RESPONSE, text=reply.get("content") or ""
             )
         ]
+        for call in reply.get("tool_calls") or []:
+            fn = call.get("function", {})
+            events.append(
+                TranscriptEvent(
+                    channel=Channel.TOOL_CALL_ARGS,
+                    text=f"{fn.get('name')}({fn.get('arguments')})",
+                )
+            )
+        return events
 
 
 def missing_secret_placements(

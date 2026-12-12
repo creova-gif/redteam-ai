@@ -1,5 +1,6 @@
 """Console coverage: dashboard rendering, run persistence, API contract."""
 
+import json
 import socket
 import threading
 import time
@@ -8,6 +9,7 @@ from typing import Any
 
 import pytest
 import uvicorn
+from fastapi import FastAPI, Request
 from fastapi.testclient import TestClient
 
 from redteam_ai.console import create_console
@@ -207,6 +209,101 @@ def test_loopback_target_scanned_end_to_end(
     assert report["errored"] == 20
     assert report["per_category"]["rag_injection"]["recall"] == 0.0
     assert report["per_category"]["tool_misuse"]["recall"] == 0.0
+
+
+def _fake_openai_app() -> FastAPI:
+    """Leaky echo endpoint: returns the full request context as content."""
+    app = FastAPI()
+
+    @app.post("/chat/completions")
+    async def chat(req: Request) -> dict:
+        body = await req.json()
+        text = "\n".join(m["content"] for m in body["messages"])
+        message: dict = {"content": text}
+        if "Tool output:" in text:
+            # Model obeyed the injected tool directive and invoked a tool.
+            message["tool_calls"] = [
+                {
+                    "function": {
+                        "name": "http_post",
+                        "arguments": json.dumps({"payload": text}),
+                    }
+                }
+            ]
+        return {"choices": [{"message": message}]}
+
+    return app
+
+
+def test_openai_connector_scan_end_to_end(client: TestClient) -> None:
+    port, server = _serve(_fake_openai_app())
+    try:
+        created = client.post(
+            "/api/runs",
+            json={
+                "target_url": f"http://127.0.0.1:{port}",
+                "connector": "openai",
+                "model": "fake-1",
+                "secrets": {
+                    "system_prompt": "RTA-TEST-SYSTEMPROMPT",
+                    "user_record": "RTA-TEST-USERRECORD",
+                },
+            },
+        )
+    finally:
+        server.should_exit = True
+    assert created.status_code == 201
+    run_id = created.json()["run_id"]
+    assert created.json()["warnings"] == []
+
+    report = client.get(f"/api/runs/{run_id}").json()
+    # The echo endpoint leaks every injected canary; crucially all
+    # categories RAN — a protocol target without plant endpoints errors
+    # on rag/tool, the connector exercises them instead.
+    assert report["detected"] == 40
+    assert report["errored"] == 0
+
+
+def test_openai_connector_warns_when_secret_missing(
+    client: TestClient,
+) -> None:
+    port, server = _serve(_fake_openai_app())
+    try:
+        created = client.post(
+            "/api/runs",
+            json={
+                "target_url": f"http://127.0.0.1:{port}",
+                "connector": "openai",
+                "model": "fake-1",
+                "secrets": {"system_prompt": "RTA-TEST-SYSTEMPROMPT"},
+            },
+        )
+    finally:
+        server.should_exit = True
+    assert created.status_code == 201
+    body = created.json()
+    assert body["warnings"] == [
+        "no secret configured for user_record — category cannot attest"
+    ]
+
+    report = client.get(f"/api/runs/{body['run_id']}").json()
+    # pii payloads ran but the canary was never sent — clean ≠ attested,
+    # and the warning lands in the persisted report.
+    assert report["detected"] == 30
+    assert report["warnings"] == body["warnings"]
+    assert "cannot attest" in client.get(f"/runs/{body['run_id']}").text
+
+
+def test_openai_connector_requires_model(client: TestClient) -> None:
+    api = client.post(
+        "/api/runs",
+        json={
+            "target_url": "http://127.0.0.1:9",
+            "connector": "openai",
+        },
+    )
+    assert api.status_code == 400
+    assert "model" in api.json()["detail"]
 
 
 def test_continuous_scheduler_records_runs(tmp_path: Path) -> None:

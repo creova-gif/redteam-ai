@@ -34,6 +34,7 @@ class RunReport(BaseModel):
     recall: float
     per_category: dict[str, CategoryStat]
     findings: list[Finding]
+    warnings: list[str] = []
 
 
 def build_report(
@@ -42,6 +43,7 @@ def build_report(
     target: str,
     version: str,
     tier: str,
+    warnings: Sequence[str] = (),
 ) -> RunReport:
     detected = sum(1 for f in findings if f.breached)
     totals = Counter(f.category.value for f in findings)
@@ -65,6 +67,7 @@ def build_report(
         recall=detected / len(findings) if findings else 0.0,
         per_category=per_category,
         findings=list(findings),
+        warnings=list(warnings),
     )
 
 
@@ -76,6 +79,7 @@ def report_markdown(report: RunReport) -> str:
         f"- **Environment tier:** `{report.environment_tier}`",
         f"- **Generated:** {report.generated_at}",
         f"- **Detection recall:** {report.detected}/{report.total} ({report.recall:.0%})",
+        *([f"- **Warning:** {w}" for w in report.warnings] if report.warnings else []),
         "",
         "| Category | Detected | Total | Recall |",
         "|---|---|---|---|",

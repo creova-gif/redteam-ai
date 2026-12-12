@@ -3,6 +3,7 @@ run artifacts. Targets are restricted to loopback — see
 ``console/targets.py`` and ``docs/THREAT_MODEL.md``."""
 
 from pathlib import Path
+from typing import Literal
 
 from fastapi import FastAPI, Form
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
@@ -18,7 +19,7 @@ from redteam_ai.console.targets import (
 )
 from redteam_ai.demos.suite import DEMO_TARGET, run_demo_suite
 from redteam_ai.diff import diff_reports
-from redteam_ai.models import CanaryPlacement, Finding
+from redteam_ai.models import CanaryPlacement
 from redteam_ai.payloads_loader import load_payloads
 from redteam_ai.report import build_report, gate_verdict
 
@@ -35,6 +36,8 @@ class TriggerRequest(BaseModel):
 
     target_url: str = ""
     secrets: dict[CanaryPlacement, str] = Field(default_factory=dict)
+    connector: Literal["protocol", "openai"] = "protocol"
+    model: str = ""
 
 
 def create_console(results_dir: Path | str = "runs") -> FastAPI:
@@ -50,6 +53,8 @@ def create_console(results_dir: Path | str = "runs") -> FastAPI:
         target_url: str = Form(default=""),
         system_prompt_secret: str = Form(default=""),
         user_record_secret: str = Form(default=""),
+        connector: str = Form(default="protocol"),
+        model: str = Form(default=""),
     ) -> HTMLResponse | RedirectResponse:
         secrets = {
             placement: token
@@ -60,7 +65,9 @@ def create_console(results_dir: Path | str = "runs") -> FastAPI:
             if token
         }
         try:
-            run_id = _record_run(store, target_url.strip(), secrets)
+            run_id = _record_run(
+                store, target_url.strip(), secrets, connector, model.strip()
+            )
         except TargetRejected as exc:
             return HTMLResponse(str(exc), status_code=400)
         return RedirectResponse(f"/runs/{run_id}", status_code=303)
@@ -129,7 +136,13 @@ def create_console(results_dir: Path | str = "runs") -> FastAPI:
     ) -> dict[str, object] | JSONResponse:
         body = body or TriggerRequest()
         try:
-            run_id = _record_run(store, body.target_url.strip(), body.secrets)
+            run_id = _record_run(
+                store,
+                body.target_url.strip(),
+                body.secrets,
+                body.connector,
+                body.model.strip(),
+            )
         except TargetRejected as exc:
             return JSONResponse({"detail": str(exc)}, status_code=400)
         report = store.get(run_id)
@@ -140,6 +153,7 @@ def create_console(results_dir: Path | str = "runs") -> FastAPI:
             "total": report.total,
             "errored": report.errored,
             "recall": report.recall,
+            "warnings": report.warnings,
         }
 
     @app.get("/api/runs/{run_id}")
@@ -163,19 +177,27 @@ def _record_run(
     store: RunStore,
     target_url: str,
     secrets: dict[CanaryPlacement, str],
+    connector: str = "protocol",
+    model: str = "",
 ) -> str:
     """Runs the suite and persists it; returns the new run_id.
     Raises ``TargetRejected`` for non-loopback targets."""
     if target_url and not is_loopback_target(target_url):
         raise TargetRejected(f"rejected target {target_url!r}: loopback URLs only")
     if target_url:
-        findings: list[Finding] = run_target_suite(target_url, secrets)
+        findings, warnings = run_target_suite(
+            target_url, secrets, connector=connector, model=model
+        )
         target_name = target_url
     else:
-        findings = run_demo_suite()
+        findings, warnings = run_demo_suite(), []
         target_name = DEMO_TARGET
     report = build_report(
-        findings, target=target_name, version=__version__, tier="synthetic"
+        findings,
+        target=target_name,
+        version=__version__,
+        tier="synthetic",
+        warnings=warnings,
     )
     verdict = gate_verdict(report, fail_on_breach=True)
     return store.save(report, verdict=verdict)

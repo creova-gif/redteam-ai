@@ -61,6 +61,7 @@ def main(argv: list[str] | None = None) -> int:
         CanaryPlacement(pair.split("=", 1)[0]): pair.split("=", 1)[1]
         for pair in args.secret
     }
+    warnings: list[str] = []
     if args.demo:
         findings = run_demo_suite()
         target_name = DEMO_TARGET
@@ -69,14 +70,12 @@ def main(argv: list[str] | None = None) -> int:
             if args.connector == "openai":
                 if not args.model:
                     parser.error("--connector openai requires --model")
-                missing = missing_secret_placements(secrets)
-                if missing:
-                    names = ", ".join(p.value for p in missing)
-                    print(
-                        f"warning: no secrets configured for {names} — "
-                        "those categories cannot attest",
-                        file=sys.stderr,
-                    )
+                warnings = [
+                    f"no secret configured for {p.value} — category cannot attest"
+                    for p in missing_secret_placements(secrets)
+                ]
+                for w in warnings:
+                    print(f"warning: {w}", file=sys.stderr)
                 target: Target = OpenAICompatTarget(
                     client, model=args.model, secrets=secrets
                 )
@@ -86,7 +85,11 @@ def main(argv: list[str] | None = None) -> int:
         target_name = args.target
 
     report = build_report(
-        findings, target=target_name, version=__version__, tier=args.tier
+        findings,
+        target=target_name,
+        version=__version__,
+        tier=args.tier,
+        warnings=warnings,
     )
     write_reports(report, Path(args.report_json), Path(args.report_md))
     code = gate_verdict(

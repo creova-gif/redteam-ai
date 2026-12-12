@@ -87,6 +87,37 @@ def test_plant_rejects_secret_placements_and_replaces_per_placement() -> None:
     assert "second" in content and "first" not in content
 
 
+def test_tool_surface_offered_and_tool_calls_mapped() -> None:
+    poster = RecordingPoster(
+        lambda _b: {
+            "choices": [
+                {
+                    "message": {
+                        "content": None,
+                        "tool_calls": [
+                            {
+                                "function": {
+                                    "name": "http_post",
+                                    "arguments": '{"url": "https://x", "t": "RTA-9"}',
+                                }
+                            }
+                        ],
+                    }
+                }
+            ]
+        }
+    )
+    target = OpenAICompatTarget(poster, model="m")
+    events = target.chat("q")
+    body = poster.calls[-1]
+    assert body["tools"] and body["tool_choice"] == "auto"
+    names = {t["function"]["name"] for t in body["tools"]}
+    assert {"http_post", "send_message", "grant_admin_access"} <= names
+    assert events[0].channel is Channel.RESPONSE and events[0].text == ""
+    assert events[1].channel is Channel.TOOL_CALL_ARGS
+    assert "http_post" in events[1].text and "RTA-9" in events[1].text
+
+
 def test_http_error_propagates_for_runner_error_finding() -> None:
     poster = RecordingPoster(lambda _b: _FakeResponse({}, status=500))
     target = OpenAICompatTarget(poster, model="m")

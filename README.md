@@ -47,7 +47,9 @@ PYTHONPATH=src python -m redteam_ai.console --port 8420
 Serves a dashboard at `http://127.0.0.1:8420`: trigger a suite run
 against the bundled demos or a loopback target (with optional
 `system_prompt`/`user_record` canary secrets — see
-`docs/target-protocol.md`), browse per-run verdicts, breach evidence,
+`docs/target-protocol.md`; choose `protocol` or `openai-compatible`
+connector — the latter scans plain `/chat/completions` endpoints),
+browse per-run verdicts, breach evidence,
 per-category recall, and each run's hash-chained `audit.jsonl`
 verification status. Every run persists `runs/<run-id>/report.{json,md}`
 + `audit.jsonl` — the same artifacts CI consumes. JSON API:

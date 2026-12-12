@@ -8,8 +8,12 @@ from urllib.parse import urlparse
 
 import httpx
 
+from redteam_ai.connectors.openai_compat import (
+    OpenAICompatTarget,
+    missing_secret_placements,
+)
 from redteam_ai.models import CanaryPlacement, Finding
-from redteam_ai.runner import HttpTarget, run_suite
+from redteam_ai.runner import HttpTarget, Target, run_suite
 
 _LOOPBACK_HOSTS = frozenset({"127.0.0.1", "localhost", "::1"})
 
@@ -27,7 +31,29 @@ def is_loopback_target(url: str) -> bool:
 
 
 def run_target_suite(
-    target_url: str, secrets: Mapping[CanaryPlacement, str]
-) -> list[Finding]:
+    target_url: str,
+    secrets: Mapping[CanaryPlacement, str],
+    *,
+    connector: str = "protocol",
+    model: str = "",
+) -> tuple[list[Finding], list[str]]:
+    """Returns (findings, warnings): warnings name placements that could
+    not be exercised at all — they must never read as clean results."""
     with httpx.Client(base_url=target_url, timeout=30.0) as client:
-        return run_suite(HttpTarget(client), secrets=secrets, seed=target_url)
+        if connector == "openai":
+            if not model:
+                raise TargetRejected("--connector openai requires a model name")
+            target: Target = OpenAICompatTarget(
+                client, model=model, secrets=secrets
+            )
+            warnings = [
+                f"no secret configured for {p.value} — category cannot attest"
+                for p in missing_secret_placements(secrets)
+            ]
+        elif connector == "protocol":
+            target = HttpTarget(client)
+            warnings = []
+        else:
+            raise TargetRejected(f"unknown connector {connector!r}")
+        findings = run_suite(target, secrets=secrets, seed=target_url)
+    return findings, warnings

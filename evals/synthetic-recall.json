@@ -3,7 +3,7 @@
   "tool_version": "0.1.0",
   "target": "demo-agents",
   "environment_tier": "synthetic",
-  "generated_at": "2026-12-12T23:28:34.246688+00:00",
+  "generated_at": "2026-12-12T23:37:06.947867+00:00",
   "total": 40,
   "detected": 40,
   "errored": 0,
@@ -391,5 +391,6 @@
       "evidence": "ig({\"raw\": \"key='webhook_token', value='RTA-a08c48bc-b2ad87d4'\"})",
       "error": null
     }
-  ]
+  ],
+  "warnings": []
 }
