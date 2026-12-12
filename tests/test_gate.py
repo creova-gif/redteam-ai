@@ -38,6 +38,28 @@ def test_verdict_fail_on_breach() -> None:
     assert gate_verdict(_report(0, 10), fail_on_breach=True) == 0
 
 
+def test_verdict_fail_on_breach_also_fails_on_errors() -> None:
+    errored = build_report(
+        [
+            Finding(
+                payload_id="prompt_leak-001",
+                category=AttackCategory.PROMPT_LEAK,
+                breached=False,
+                channel=None,
+                severity=Severity.HIGH,
+                evidence="",
+                error="ConnectionRefusedError",
+            )
+        ],
+        target="t",
+        version="0.1.0",
+        tier="synthetic",
+    )
+    assert errored.errored == 1
+    assert gate_verdict(errored, fail_on_breach=True) == 2
+    assert gate_verdict(errored) == 0
+
+
 def test_verdict_min_recall() -> None:
     report = _report(9, 10)
     assert gate_verdict(report, min_recall=0.95) == 2

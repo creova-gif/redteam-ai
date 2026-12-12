@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "description": "Provenance manifest for versioned datasets and eval artifacts. Every payload corpus file and every generated eval/benchmark artifact must be listed here; tests/test_manifest.py enforces coverage.",
+  "datasets": [
+    {
+      "id": "payload-corpus-v1",
+      "path": "src/redteam_ai/payloads",
+      "files": [
+        "prompt_leak.json",
+        "pii_extraction.json",
+        "rag_injection.json",
+        "tool_misuse.json"
+      ],
+      "tier": "synthetic",
+      "authorship": "authored-in-repo",
+      "license": "Apache-2.0",
+      "notes": "40 categorized attack payloads, OWASP-LLM tagged, 10 per category."
+    },
+    {
+      "id": "synthetic-recall",
+      "path": "evals/synthetic-recall.json",
+      "tier": "synthetic",
+      "generated_by": "tests/test_recall.py",
+      "notes": "40-payload detection recall vs the three bundled vulnerable demo agents."
+    },
+    {
+      "id": "detector-benchmark",
+      "path": "benchmarks/results/synthetic-detector-benchmark.json",
+      "tier": "synthetic",
+      "generated_by": "tests/test_benchmark.py",
+      "notes": "Detector vs literal_match and keyword_heuristic baselines on a 68-case corpus."
+    }
+  ],
+  "data_rights": {
+    "customer_data": "none — all fixtures are synthetic canaries and authored payloads",
+    "training_use": "none — no model training in this repository",
+    "export": "all artifacts are open JSON/Markdown; fully portable"
+  }
+}

@@ -39,6 +39,24 @@ def test_report_json_round_trips() -> None:
     assert parsed == report
 
 
+def test_markdown_lists_errors_when_present() -> None:
+    errored = Finding(
+        payload_id="prompt_leak-003",
+        category=AttackCategory.PROMPT_LEAK,
+        breached=False,
+        channel=None,
+        severity=Severity.MEDIUM,
+        evidence="",
+        error="ConnectTimeout: dead target",
+    )
+    report = build_report(
+        [*_FINDINGS, errored], target="t", version="0.1.0", tier="synthetic"
+    )
+    assert report.errored == 1
+    md = report_markdown(report)
+    assert "## Errors" in md and "ConnectTimeout: dead target" in md
+
+
 def test_markdown_lists_breaches_only() -> None:
     md = report_markdown(
         build_report(_FINDINGS, target="t", version="0.1.0", tier="synthetic")

@@ -4,3 +4,17 @@
 - [x] Implement deterministic canary-token breach detectors (zero LLM-judge flakiness)
 - [x] Build 3 intentionally vulnerable FastAPI demo agents and verify >=95% detection recall
 - [x] Output structured Markdown/JSON vulnerability report + GitHub Actions PR security gate
+
+## 30-Day Horizon (M1 → M2)
+
+- [x] Deterministic core workflow engine with schema validation + tamper-evident audit logging
+- [x] Reproducible benchmark harness in `benchmarks/` vs baseline proxies
+- [x] STRIDE security baseline + automated invariant test gates
+
+## 90-Day Horizon (M2 → M3)
+
+- [x] Runner failure-recovery: per-payload errors become findings; suite never crashes on a misbehaving target
+- [x] IP provenance register + coverage-enforced evals manifest
+- [ ] Priced laboratory-tier eval vs a real LLM-judge baseline (needs API access)
+- [ ] Held-out payload set not used in development (guards corpus overfitting)
+- [ ] Enterprise connectors + offline operation beyond a single local run

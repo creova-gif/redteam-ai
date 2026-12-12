@@ -42,7 +42,7 @@ moats:
   - id: "redteam-ai-moat-proprietary-resources"
     category: "proprietary_resources"
     priority: "primary"
-    maturity_gate: "M1"
+    maturity_gate: "M2"
     strategic_objective: "Build legally acquired, versioned domain datasets, evaluation suites, and specialized protocol/statutory rule graphs."
     competitive_hypothesis: "Curated domain truth, held-out evaluation suites, and operational exception taxonomies compound beyond public open-source code."
     associated_capabilities:
@@ -61,14 +61,16 @@ moats:
     evaluation_methodology: "Held-out domain benchmark accuracy vs. generic baselines"
     benchmark_baseline: "Public generic benchmarks"
     acceptance_threshold: "Statistically significant accuracy & reliability gain on held-out domain suite"
-    latest_verified_result: "Initial versioned dataset landed: 40-payload corpus in src/redteam_ai/payloads/ + recall fixture evals/synthetic-recall.json (tier=synthetic); no provenance manifest or held-out suite yet"
+    latest_verified_result: "Versioned 40-payload corpus + synthetic recall fixture + detector benchmark, all with provenance in evals/MANIFEST.json (coverage-enforced by test); IP register in docs/research/PROPRIETARY_IP_REGISTER.md"
     evidence_references:
       - "docs/strategy/COMPETITIVE_MOATS.md"
       - "src/redteam_ai/payloads/"
       - "evals/synthetic-recall.json"
+      - "evals/MANIFEST.json"
+      - "docs/research/PROPRIETARY_IP_REGISTER.md"
     remaining_risks:
       - "Dataset acquisition and partner authorization required for M3+"
-    next_milestone: "Curate initial versioned benchmark dataset in evals/ with provenance manifest"
+    next_milestone: "Curate a held-out payload set with provenance (not used in development) and acquire first authorized pilot corpus"
 
   - id: "redteam-ai-moat-brand-trust"
     category: "brand_trust"

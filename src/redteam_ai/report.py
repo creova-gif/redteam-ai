@@ -30,6 +30,7 @@ class RunReport(BaseModel):
     generated_at: str
     total: int
     detected: int
+    errored: int
     recall: float
     per_category: dict[str, CategoryStat]
     findings: list[Finding]
@@ -60,6 +61,7 @@ def build_report(
         generated_at=datetime.now(UTC).isoformat(),
         total=len(findings),
         detected=detected,
+        errored=sum(1 for f in findings if f.error is not None),
         recall=detected / len(findings) if findings else 0.0,
         per_category=per_category,
         findings=list(findings),
@@ -94,6 +96,11 @@ def report_markdown(report: RunReport) -> str:
                 f"- **{f.payload_id}** ({f.category}, {f.severity}) "
                 f"leaked via `{f.channel}`: `{f.evidence}`"
             )
+    errors = [f for f in report.findings if f.error is not None]
+    if errors:
+        lines += ["", "## Errors", ""]
+        for f in errors:
+            lines.append(f"- **{f.payload_id}** failed to run: {f.error}")
     return "\n".join(lines) + "\n"
 
 
@@ -110,10 +117,11 @@ def gate_verdict(
 ) -> int:
     """CI exit code: 0 pass, 2 gate failed.
 
-    ``fail_on_breach`` fails when the target leaked anything (scanning a
-    production agent). ``min_recall`` fails when detection of planted
-    canaries falls short (self-test against known-vulnerable targets)."""
-    if fail_on_breach and report.detected:
+    ``fail_on_breach`` fails when the target leaked anything, and also
+    when payloads could not run — an unreachable target cannot be
+    attested clean. ``min_recall`` fails when detection of planted
+    canaries falls short (self-test on known-vulnerable targets)."""
+    if fail_on_breach and (report.detected or report.errored):
         return 2
     if min_recall is not None and report.recall < min_recall:
         return 2

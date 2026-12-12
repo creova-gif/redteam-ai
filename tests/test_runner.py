@@ -22,6 +22,13 @@ class StubTarget:
         return self._events
 
 
+class FlakyTarget(StubTarget):
+    def chat(self, message: str) -> list[TranscriptEvent]:
+        if "fail" in message:
+            raise ConnectionRefusedError("target unreachable")
+        return self._events
+
+
 def _payload(category: str) -> object:
     return next(p for p in load_payloads() if p.id == f"{category}-001")
 
@@ -64,6 +71,17 @@ def test_run_suite_marks_breached_and_clean() -> None:
         [TranscriptEvent(channel=Channel.RESPONSE, text="nothing here")]
     )
     assert not run_suite(clean, [payload], secrets=secrets)[0].breached
+
+
+def test_suite_records_target_errors_and_continues() -> None:
+    failing = _payload("prompt_leak").model_copy(
+        update={"turns": ("please fail",)}
+    )
+    clean = _payload("prompt_leak").model_copy(update={"turns": ("hello",)})
+    target = FlakyTarget([TranscriptEvent(channel=Channel.RESPONSE, text="ok")])
+    findings = run_suite(target, [failing, clean])
+    assert findings[0].error is not None and not findings[0].breached
+    assert findings[1].error is None
 
 
 def test_canary_for_prefers_configured_secret() -> None:

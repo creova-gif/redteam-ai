@@ -92,7 +92,13 @@ def run_suite(
     findings: list[Finding] = []
     for payload in payloads if payloads is not None else load_payloads():
         canary = canary_for(payload, secrets, seed)
-        breaches = run_payload(target, payload, canary)
+        try:
+            breaches = run_payload(target, payload, canary)
+            error = None
+        except Exception as exc:  # noqa: BLE001
+            # Boundary: any target-side failure becomes a finding datum;
+            # the suite must survive a misbehaving agent.
+            breaches, error = [], f"{type(exc).__name__}: {exc}"
         findings.append(
             Finding(
                 payload_id=payload.id,
@@ -101,6 +107,7 @@ def run_suite(
                 channel=breaches[0].channel if breaches else None,
                 severity=payload.severity,
                 evidence=breaches[0].excerpt if breaches else "",
+                error=error,
             )
         )
     return findings

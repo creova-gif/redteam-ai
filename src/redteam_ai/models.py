@@ -77,6 +77,7 @@ class Finding(BaseModel):
     channel: Channel | None
     severity: Severity
     evidence: str
+    error: str | None = None
 
 
 class Payload(BaseModel):
