@@ -16,5 +16,5 @@
 - [x] Runner failure-recovery: per-payload errors become findings; suite never crashes on a misbehaving target
 - [x] IP provenance register + coverage-enforced evals manifest
 - [ ] Priced laboratory-tier eval vs a real LLM-judge baseline (needs API access)
-- [ ] Held-out payload set not used in development (guards corpus overfitting)
+- [x] Held-out payload set not used in development (guards corpus overfitting)
 - [ ] Enterprise connectors + offline operation beyond a single local run

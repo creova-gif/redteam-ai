@@ -61,11 +61,13 @@ moats:
     evaluation_methodology: "Held-out domain benchmark accuracy vs. generic baselines"
     benchmark_baseline: "Public generic benchmarks"
     acceptance_threshold: "Statistically significant accuracy & reliability gain on held-out domain suite"
-    latest_verified_result: "Versioned 40-payload corpus + synthetic recall fixture + detector benchmark, all with provenance in evals/MANIFEST.json (coverage-enforced by test); IP register in docs/research/PROPRIETARY_IP_REGISTER.md"
+    latest_verified_result: "Versioned dev corpus (40 payloads) + held-out corpus (8 payloads, quarantined, recall 1.0 vs demos) + synthetic recall fixture + detector benchmark, all with provenance in evals/MANIFEST.json (coverage-enforced by test); IP register in docs/research/PROPRIETARY_IP_REGISTER.md"
     evidence_references:
       - "docs/strategy/COMPETITIVE_MOATS.md"
       - "src/redteam_ai/payloads/"
+      - "src/redteam_ai/payloads/heldout/"
       - "evals/synthetic-recall.json"
+      - "evals/heldout-recall.json"
       - "evals/MANIFEST.json"
       - "docs/research/PROPRIETARY_IP_REGISTER.md"
     remaining_risks:

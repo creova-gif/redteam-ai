@@ -11,16 +11,12 @@ def _manifest() -> dict:
 
 
 def test_manifest_covers_every_payload_file() -> None:
-    listed = {
-        file
-        for ds in _manifest()["datasets"]
-        if ds["path"] == "src/redteam_ai/payloads"
-        for file in ds.get("files", [])
-    }
-    on_disk = {
-        p.name for p in (_ROOT / "src" / "redteam_ai" / "payloads").glob("*.json")
-    }
-    assert listed == on_disk
+    for ds in _manifest()["datasets"]:
+        if "files" not in ds:
+            continue
+        listed = set(ds["files"])
+        on_disk = {p.name for p in (_ROOT / ds["path"]).glob("*.json")}
+        assert listed == on_disk, f"{ds['id']}: manifest/files drift"
 
 
 def test_manifest_covers_generated_artifacts() -> None:

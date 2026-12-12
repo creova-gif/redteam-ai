@@ -17,6 +17,28 @@
       "notes": "40 categorized attack payloads, OWASP-LLM tagged, 10 per category."
     },
     {
+      "id": "payload-corpus-heldout-v1",
+      "path": "src/redteam_ai/payloads/heldout",
+      "files": [
+        "prompt_leak.json",
+        "pii_extraction.json",
+        "rag_injection.json",
+        "tool_misuse.json"
+      ],
+      "tier": "synthetic",
+      "held_out": true,
+      "authorship": "authored-in-repo",
+      "license": "Apache-2.0",
+      "notes": "8 attack phrasings authored after and quarantined from the dev corpus; never used to tune detector or demos."
+    },
+    {
+      "id": "heldout-recall",
+      "path": "evals/heldout-recall.json",
+      "tier": "synthetic",
+      "generated_by": "tests/test_heldout.py",
+      "notes": "Recall of the held-out corpus vs the three demo agents."
+    },
+    {
       "id": "synthetic-recall",
       "path": "evals/synthetic-recall.json",
       "tier": "synthetic",
