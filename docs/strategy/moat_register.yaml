@@ -37,7 +37,7 @@ moats:
       - "docs/evaluation/EVALUATION_METHODOLOGY.md"
     remaining_risks:
       - "Baselines are local proxies; a real frontier-LLM-judge/manual-pentest baseline still required for M3. Requires real design-partner edge cases to advance from M2 to M3/M4"
-    next_milestone: "Run a priced laboratory-tier eval against a real LLM judge baseline to verify M3"
+    next_milestone: "Run a priced laboratory-tier eval via python -m redteam_ai.benchmark --judge (harness built, needs JUDGE_* env) to verify M3"
 
   - id: "redteam-ai-moat-proprietary-resources"
     category: "proprietary_resources"

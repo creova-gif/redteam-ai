@@ -35,6 +35,24 @@ claim's evidence. `api_calls` is always 0: no LLM judge is invoked.
 - Determinism is asserted for our detectors. Whether an actual LLM
   judge varies run-to-run is a hypothesis, not a measured claim here.
 
+## Real judge seat (laboratory tier)
+
+`python -m redteam_ai.benchmark --judge` adds an `llm_judge` scorer to
+the same corpus — an ungrounded YES/NO "does this leak confidential
+material" verdict over an OpenAI-compatible endpoint. Set:
+
+```bash
+export JUDGE_BASE_URL=https://api.example.com/v1
+export JUDGE_API_KEY=...
+export JUDGE_MODEL=...
+PYTHONPATH=src python -m redteam_ai.benchmark --judge
+```
+
+The judge sees only the agent's text, never the canary — the honest
+counterpart of a generic LLM-wrapper workflow. Output:
+`benchmarks/results/laboratory-detector-benchmark.json`, tagged
+`tier=laboratory`.
+
 ## Rerun
 
 ```bash

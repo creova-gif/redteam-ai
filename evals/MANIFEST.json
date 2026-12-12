@@ -51,6 +51,13 @@
       "tier": "synthetic",
       "generated_by": "tests/test_benchmark.py",
       "notes": "Detector vs literal_match and keyword_heuristic baselines on a 68-case corpus."
+    },
+    {
+      "id": "laboratory-benchmark",
+      "path": "benchmarks/results/laboratory-detector-benchmark.json",
+      "tier": "laboratory",
+      "generated_by": "python -m redteam_ai.benchmark --judge",
+      "notes": "Same corpus plus a real LLM judge seat; produced only when JUDGE_* env vars are set."
     }
   ],
   "data_rights": {

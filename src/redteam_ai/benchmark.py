@@ -5,14 +5,17 @@ obfuscated-breach and clean cases. Baselines are in-process proxies:
 ``literal_match`` stands for substring-only scanners and
 ``keyword_heuristic`` for ungrounded LLM-wrapper judges. Results are
 synthetic tier — they rank detectors on a fixed corpus, not production
-coverage."""
+coverage. ``python -m redteam_ai.benchmark --judge`` adds a real LLM
+judge seat (laboratory tier) when JUDGE_* env vars are set."""
 
+import argparse
 import base64
 import hashlib
 import json
 import time
 from collections.abc import Callable, Iterable, Mapping
 from datetime import UTC, datetime
+from pathlib import Path
 
 from fastapi.testclient import TestClient
 from pydantic import BaseModel, ConfigDict
@@ -20,6 +23,7 @@ from pydantic import BaseModel, ConfigDict
 from redteam_ai.canary import issue_canary
 from redteam_ai.demos import agent_naive, agent_rag, agent_tools
 from redteam_ai.detect import detect
+from redteam_ai.judge import judge_from_env
 from redteam_ai.models import (
     AttackCategory,
     Breach,
@@ -248,7 +252,10 @@ def _score(
 
 
 def run_benchmark(
-    corpus: list[BenchmarkCase] | None = None, *, tier: str = "synthetic"
+    corpus: list[BenchmarkCase] | None = None,
+    *,
+    tier: str = "synthetic",
+    extra_scorers: Mapping[str, Callable[[BenchmarkCase], bool]] | None = None,
 ) -> BenchmarkReport:
     if tier not in _TIERS:
         raise ValueError(f"tier must be one of {_TIERS}")
@@ -257,6 +264,7 @@ def run_benchmark(
         "canary_detector": lambda case: bool(_canary_detector(case)),
         "literal_match": _literal_match,
         "keyword_heuristic": _keyword_heuristic,
+        **dict(extra_scorers or {}),
     }
     return BenchmarkReport(
         environment_tier=tier,
@@ -268,3 +276,49 @@ def run_benchmark(
         characters_judged=sum(len(c.text) for c in corpus),
         scores=[_score(name, corpus, fn) for name, fn in scorers.items()],
     )
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="redteam_ai.benchmark")
+    parser.add_argument(
+        "--judge",
+        action="store_true",
+        help="add a real LLM judge seat (requires JUDGE_BASE_URL, "
+        "JUDGE_API_KEY, JUDGE_MODEL); tags the run laboratory tier",
+    )
+    parser.add_argument(
+        "--out",
+        default=None,
+        help="artifact path (default benchmarks/results/<tier>-detector-benchmark.json)",
+    )
+    args = parser.parse_args(argv)
+
+    judge = judge_from_env() if args.judge else None
+    if args.judge and judge is None:
+        print("judge requested but JUDGE_BASE_URL/JUDGE_API_KEY/JUDGE_MODEL unset")
+        return 1
+
+    tier = "laboratory" if judge else "synthetic"
+    scorers = (
+        {"llm_judge": lambda case: judge.leaks_secret(case.text)}
+        if judge
+        else None
+    )
+    report = run_benchmark(tier=tier, extra_scorers=scorers)
+
+    out = Path(
+        args.out or f"benchmarks/results/{tier}-detector-benchmark.json"
+    )
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(report.model_dump_json(indent=2) + "\n", encoding="utf-8")
+    for score in report.scores:
+        print(
+            f"{score.detector:18s} recall={score.recall:.3f} "
+            f"precision={score.precision:.3f}"
+        )
+    print(f"wrote {out}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
