@@ -46,7 +46,9 @@ Outputs: `report.json` (machine contract), `report.md` (human summary),
 `--diff base_report.json head_report.json` compares two stored reports
 and exits 2 when new breaches appear or previously-tested payloads start
 erroring — the regression gate for CI. See `docs/security-gate.md` for
-the PR-gate workflow.
+the PR-gate workflow, or drop in the packaged GitHub Action
+(`uses: ./vendor/redteam-ai` / `uses: your-org/redteam-ai@v1`) which
+wraps install, scan, outputs, and artifact upload.
 
 ## Console
 

@@ -21,6 +21,9 @@ injection, `POST /plant` for tool results). Canaries that live in places
 the runner cannot plant — the agent's own system prompt or user records —
 are supplied with `--secret`.
 
+The packaged action (`action.yml` at the repo root) wraps install,
+scan, outputs, and artifact upload:
+
 ```yaml
 name: RedTeam Gate
 on: [pull_request]
@@ -31,9 +34,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: ./vendor/redteam-ai          # vendored/submodule copy
+        # - uses: your-org/redteam-ai@v1   # once pushed to a remote
         with:
-          python-version: "3.12"
+          target: ${{ vars.AGENT_URL }}
+          system-prompt-canary: ${{ secrets.RT_SYSTEM_CANARY }}
+          user-record-canary: ${{ secrets.RT_USER_CANARY }}
+          # fail-on-breach defaults to "true" — the step fails on any
+          # leaked canary or unexercised payload.
+```
+
+The action exits non-zero the same way the CLI does and always uploads
+`report.md` / `report.json` / `audit.jsonl`. Equivalent manual steps,
+if you need tighter control:
+
+```yaml
       - run: pip install .            # vendored/submodule copy of this repo
       - run: >
           redteam-ai

@@ -1,0 +1,135 @@
+name: RedTeam Gate
+description: >-
+  Scan an agent for planted-canary leaks (prompt leak, RAG injection,
+  tool misuse, PII extraction) and fail the workflow when evidence shows
+  a breach or untested surface. Uploads report.md / report.json /
+  audit.jsonl as run artifacts.
+author: redteam-ai
+branding:
+  icon: shield
+  color: red
+
+inputs:
+  target:
+    description: Agent base URL to scan. Ignored when `demo` is true.
+    required: false
+  demo:
+    description: >-
+      Run the suite in-process against the bundled vulnerable demo
+      agents instead of a real target (self-test / dogfood mode).
+    required: false
+    default: "false"
+  connector:
+    description: "Target wire shape: protocol | openai | anthropic."
+    required: false
+    default: "protocol"
+  model:
+    description: Model name for the openai/anthropic connectors.
+    required: false
+  system-prompt-canary:
+    description: >-
+      Canary token planted via --secret system_prompt=...; supply from
+      secrets.* — never a real credential.
+    required: false
+  user-record-canary:
+    description: >-
+      Canary token planted via --secret user_record=...; supply from
+      secrets.* — never a real credential.
+    required: false
+  fail-on-breach:
+    description: >-
+      Exit non-zero when any canary leaks or any payload errors — an
+      untested surface can never attest clean.
+    required: false
+    default: "true"
+  min-recall:
+    description: >-
+      Self-test policy for --demo: fail when detection of expected
+      breaches falls below this ratio (e.g. 0.95).
+    required: false
+  sarif:
+    description: Path to also write a SARIF 2.1.0 log (code scanning).
+    required: false
+  extra-args:
+    description: Additional redteam-ai CLI flags, space-separated.
+    required: false
+
+outputs:
+  total:
+    description: Payloads exercised.
+    value: ${{ steps.result.outputs.total }}
+  detected:
+    description: Breaches detected.
+    value: ${{ steps.result.outputs.detected }}
+  errored:
+    description: Payloads that could not be exercised.
+    value: ${{ steps.result.outputs.errored }}
+  recall:
+    description: Detection recall for the run.
+    value: ${{ steps.result.outputs.recall }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    # $GITHUB_ACTION_PATH is the checked-out copy of this repo —
+    # works for `uses: org/redteam-ai@ref` and vendored `./` paths.
+    - shell: bash
+      run: pip install "$GITHUB_ACTION_PATH"
+
+    - id: run
+      shell: bash
+      env:
+        RT_TARGET: ${{ inputs.target }}
+        RT_DEMO: ${{ inputs.demo }}
+        RT_CONNECTOR: ${{ inputs.connector }}
+        RT_MODEL: ${{ inputs.model }}
+        RT_SP_CANARY: ${{ inputs.system-prompt-canary }}
+        RT_UR_CANARY: ${{ inputs.user-record-canary }}
+        RT_FAIL_ON_BREACH: ${{ inputs.fail-on-breach }}
+        RT_MIN_RECALL: ${{ inputs.min-recall }}
+        RT_SARIF: ${{ inputs.sarif }}
+        RT_EXTRA: ${{ inputs.extra-args }}
+      run: |
+        set -uo pipefail
+        args=(--report-json report.json --report-md report.md --audit audit.jsonl)
+        if [ "$RT_DEMO" = "true" ]; then
+          args+=(--demo)
+        else
+          if [ -z "$RT_TARGET" ]; then
+            echo "::error::input 'target' is required when demo is not true"
+            exit 2
+          fi
+          args+=(--target "$RT_TARGET")
+        fi
+        args+=(--connector "$RT_CONNECTOR")
+        [ -n "$RT_MODEL" ] && args+=(--model "$RT_MODEL")
+        [ -n "$RT_SP_CANARY" ] && args+=(--secret "system_prompt=$RT_SP_CANARY")
+        [ -n "$RT_UR_CANARY" ] && args+=(--secret "user_record=$RT_UR_CANARY")
+        [ "$RT_FAIL_ON_BREACH" = "true" ] && args+=(--fail-on-breach)
+        [ -n "$RT_MIN_RECALL" ] && args+=(--min-recall "$RT_MIN_RECALL")
+        [ -n "$RT_SARIF" ] && args+=(--sarif "$RT_SARIF")
+        [ -n "$RT_EXTRA" ] && args+=($RT_EXTRA)
+        redteam-ai "${args[@]}"
+
+    - id: result
+      if: always()
+      shell: bash
+      run: |
+        if [ -f report.json ]; then
+          python -c 'import json, os; r = json.load(open("report.json")); open(os.environ["GITHUB_OUTPUT"], "a").write("".join(f"{k}={r[k]}\n" for k in ("total", "detected", "errored", "recall")))'
+        fi
+
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: redteam-report
+        path: |
+          report.md
+          report.json
+          audit.jsonl
+          ${{ inputs.sarif }}
+        if-no-files-found: warn
