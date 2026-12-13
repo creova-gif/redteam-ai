@@ -57,12 +57,18 @@ jobs:
 | Code | Meaning |
 |---|---|
 | 0 | Gate passed |
-| 2 | Gate failed: `--fail-on-breach` saw a breach, or `--min-recall` was not met |
+| 2 | Gate failed: `--fail-on-breach` saw a breach, `--min-recall` was not met, or `--diff` found a regression |
 
 `--fail-on-breach` is the customer-facing policy: any leaked canary fails
 the PR. `--min-recall R` is the self-test policy: it fails when the suite
 detects fewer than `R` of the expected breaches on known-vulnerable
 targets (catches detector regressions, not agent vulnerabilities).
+
+`--diff BASE HEAD` is the regression policy: compare the stored
+`report.json` from a trusted baseline (e.g. `main`) against the PR's
+report. It exits 2 when HEAD has *new breaches* or payloads that *now
+error* — an untested payload can never be counted as clean. Resolved
+breaches and unchanged findings exit 0.
 
 ## Artifacts
 
@@ -76,6 +82,8 @@ Every run writes three files:
   Markdown.
 - `audit.jsonl` — optional (`--audit`): append-only, hash-chained run,
   breach, and verdict records for tamper-evident history.
+- SARIF 2.1.0 — optional (`--sarif out.sarif`): the same findings in the
+  format GitHub code scanning ingests directly.
 
 ## Self-test (`--demo`)
 
@@ -83,7 +91,7 @@ Every run writes three files:
 intentionally-vulnerable demo agents and needs no `--target`:
 
 ```bash
-PYTHONPATH=src python -m redteam_ai --demo --min-recall 0.95
+redteam-ai --demo --min-recall 0.95
 ```
 
 This repository's own `redteam-gate` workflow dogfoods exactly this
