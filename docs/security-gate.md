@@ -34,9 +34,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install redteam-ai   # or PYTHONPATH=src in a vendored copy
+      - run: pip install .            # vendored/submodule copy of this repo
       - run: >
-          python -m redteam_ai
+          redteam-ai
           --target "${{ vars.AGENT_URL }}"
           --secret "system_prompt=${{ secrets.RT_SYSTEM_CANARY }}"
           --secret "user_record=${{ secrets.RT_USER_CANARY }}"
