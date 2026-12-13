@@ -25,6 +25,9 @@ from redteam_ai.report import RunReport, build_report
 ee_compliance = pytest.importorskip(
     "ee.compliance", reason="enterprise tier (ee/) not installed"
 )
+ee_license = pytest.importorskip(
+    "ee.license_check", reason="enterprise tier (ee/) not installed"
+)
 
 
 def _payload(payload_id: str, *tags: str) -> Payload:
@@ -120,3 +123,49 @@ def test_console_compliance_routes(tmp_path: Path) -> None:
 
     assert client.get("/api/runs/bogus/compliance").status_code == 404
     assert "compliance" in client.get(f"/runs/{run_id}").text
+
+
+def test_license_attestation_defaults_unlicensed(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """An artifact without a key must mark itself UNLICENSED — it can
+    never silently masquerade as licensed output."""
+    monkeypatch.delenv("SORVEX_LICENSE_KEY", raising=False)
+    payloads = [_payload("prompt_leak-001", "LLM01:2025")]
+    compliance = ee_compliance.compliance_report(
+        _report(_finding("prompt_leak-001")), payloads
+    )
+    assert compliance.licensed is False
+    assert "UNLICENSED" in ee_compliance.compliance_markdown(compliance)
+
+    client = TestClient(create_console(tmp_path))
+    run_id = client.post("/api/runs").json()["run_id"]
+    body = client.get(f"/api/runs/{run_id}/compliance").json()
+    assert body["licensed"] is False
+    assert "UNLICENSED" in client.get(f"/runs/{run_id}/compliance").text
+
+
+@pytest.mark.parametrize(
+    "key,expected",
+    [
+        ("svx_ent_" + "a" * 20, True),  # prefix + length >= 24
+        ("svx_ent_short", False),  # too short
+        ("other_prefix_" + "a" * 20, False),  # wrong prefix
+        ("", False),
+    ],
+)
+def test_license_key_format(
+    monkeypatch: pytest.MonkeyPatch, key: str, expected: bool
+) -> None:
+    monkeypatch.setenv("SORVEX_LICENSE_KEY", key)
+    assert ee_license.has_enterprise_license() is expected
+
+    if expected:
+        payloads = [_payload("prompt_leak-001", "LLM01:2025")]
+        compliance = ee_compliance.compliance_report(
+            _report(_finding("prompt_leak-001")), payloads
+        )
+        assert compliance.licensed is True
+        assert "UNLICENSED" not in ee_compliance.compliance_markdown(
+            compliance
+        )

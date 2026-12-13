@@ -15,6 +15,7 @@ from html import escape
 
 from pydantic import BaseModel, ConfigDict
 
+from ee.license_check import UNLICENSED_NOTE, has_enterprise_license
 from redteam_ai.console.pages import _page
 from redteam_ai.models import Payload
 from redteam_ai.report import RunReport
@@ -38,6 +39,7 @@ class ComplianceReport(BaseModel):
     generated_at: str
     controls: list[ControlResult]
     overall: str
+    licensed: bool = False
 
 
 def compliance_report(
@@ -85,6 +87,7 @@ def compliance_report(
         generated_at=datetime.now(UTC).isoformat(),
         controls=controls,
         overall=overall,
+        licensed=has_enterprise_license(),
     )
 
 
@@ -95,6 +98,8 @@ def compliance_markdown(report: ComplianceReport) -> str:
         f"- **Target:** `{report.target}`",
         f"- **Generated:** {report.generated_at}",
         f"- **Overall:** `{report.overall}`",
+        "- **License:** "
+        + ("licensed" if report.licensed else f"UNLICENSED — {UNLICENSED_NOTE}"),
         "",
         "| Control | Tested | Breached | Errored | Status |",
         "|---|---|---|---|---|",
@@ -128,7 +133,13 @@ def compliance_page(run_id: str, report: ComplianceReport) -> str:
         f'<p class="meta">framework <code>{escape(report.framework)}</code> · '
         f"target <code>{escape(report.target)}</code> · "
         f"{escape(report.generated_at)}</p>"
-        f'<div class="card"><span class="kpi">{_STATUS_BADGE[report.overall]}'
+        + (
+            ""
+            if report.licensed
+            else f'<p class="meta"><span class="badge error">⚠</span> '
+            f"UNLICENSED — {escape(UNLICENSED_NOTE)}</p>"
+        )
+        + f'<div class="card"><span class="kpi">{_STATUS_BADGE[report.overall]}'
         '<span class="l"><br>overall</span></span></div>'
         "<h2>controls</h2>"
         "<table><tr><th>Control</th><th>Tested</th><th>Breached</th>"

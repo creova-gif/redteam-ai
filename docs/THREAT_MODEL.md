@@ -35,6 +35,7 @@ this document.
 | **Elevation of privilege** | Console `target_url` used as an SSRF oracle into internal services | `is_loopback_target` whitelists `http://127.0.0.1|localhost|[::1]` only — external targets rejected before any request | `tests/test_console.py` guard cases; `console/targets.py` |
 | **Information disclosure** | Diff endpoints (`/runs/{a}/diff/{b}`) read stored reports into rendered comparisons | Read-only joins over the same `RUN_ID_RE`-gated artifacts; evidence strings pass `html.escape` on render | `tests/test_diff.py` |
 | **Information disclosure** | `ee` compliance endpoints (`/runs/{id}/compliance`) render stored run data into a control-mapping report | Read-only render over `RUN_ID_RE`-gated artifacts; all interpolated values pass `html.escape`; optional routes degrade silently when `ee/` is absent | `tests/test_ee_compliance.py` |
+| **Repudiation** | An unlicensed deployment could produce compliance artifacts indistinguishable from licensed output | Every `ComplianceReport` stamps `licensed` on itself and renders an UNLICENSED banner without `SORVEX_LICENSE_KEY`; format-validated only (no server verification — disclosed in `ee/license_check.py`) | `tests/test_ee_compliance.py` |
 | **Information disclosure** | `--connector openai`/`anthropic` forwards operator `--secret` values and planted injections to the configured `--target` | Same trust boundary as `HttpTarget`: the target URL is operator-chosen and receives canary data by design; synthetic `RTA-*` tokens only. Missing secrets are warned about (unexercisable categories), never silently attested | `tests/test_connector_openai.py`, `tests/test_connector_anthropic.py` |
 
 ## Deliberately out of scope (current tier)
@@ -43,8 +44,9 @@ this document.
   target's own auth is the target's concern.
 - Mutating the target agent: the harness is read/probe only; plant
   endpoints are provided by the target.
-- `ee/` license enforcement: `ee/license_check.py` stubs the gate; the
-  compliance pack currently ships enabled whenever `ee/` is present.
+- `ee/` hard license enforcement: artifacts self-attest `licensed`
+  (local dev/testing is permitted unlicensed per the ee LICENSE);
+  blocking routes without a key remains a packaging-time decision.
 
 ## Standing rules
 
