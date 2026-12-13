@@ -173,7 +173,8 @@ def run_page(
             else '<span class="badge breach">CHAIN BROKEN</span>'
         )
         + (
-            f' · <a href="/runs/{run_id}/compliance">compliance</a>'
+            f' · <a href="/runs/{run_id}/compliance">owasp</a>'
+            f' · <a href="/runs/{run_id}/compliance/eu-ai-act">eu-ai-act</a>'
             if ee
             else ""
         )

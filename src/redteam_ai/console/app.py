@@ -25,6 +25,7 @@ from redteam_ai.report import build_report, gate_verdict
 
 try:
     from ee.compliance import compliance_page, compliance_report
+    from ee.eu_ai_act import eu_ai_act_page, eu_ai_act_report
 except ImportError:
     _EE = False
 else:
@@ -124,6 +125,28 @@ def create_console(results_dir: Path | str = "runs") -> FastAPI:
                 return JSONResponse({"detail": "unknown run"}, status_code=404)
             return JSONResponse(
                 compliance_report(report, load_payloads()).model_dump(mode="json")
+            )
+
+        @app.get("/runs/{run_id}/compliance/eu-ai-act", response_class=HTMLResponse)
+        def run_eu_ai_act(run_id: str) -> HTMLResponse:
+            report = store.get(run_id)
+            if report is None:
+                return HTMLResponse(
+                    "<h1>404 — unknown run</h1>", status_code=404
+                )
+            return HTMLResponse(
+                eu_ai_act_page(
+                    run_id, eu_ai_act_report(report, load_payloads())
+                )
+            )
+
+        @app.get("/api/runs/{run_id}/compliance/eu-ai-act")
+        def api_eu_ai_act(run_id: str) -> JSONResponse:
+            report = store.get(run_id)
+            if report is None:
+                return JSONResponse({"detail": "unknown run"}, status_code=404)
+            return JSONResponse(
+                eu_ai_act_report(report, load_payloads()).model_dump(mode="json")
             )
 
     @app.get("/api/runs")

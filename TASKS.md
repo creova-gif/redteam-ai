@@ -22,5 +22,6 @@
 - [x] Run-diff: new-breach/resolved/error transitions between runs (`src/redteam_ai/diff.py`, console + API)
 - [x] First `ee/` pack: OWASP LLM Top-10 compliance report per run (`src/ee/compliance.py`, console + API, deletes cleanly)
 - [x] `ee/` license attestation: every compliance artifact stamps `licensed`; UNLICENSED banner without `SORVEX_LICENSE_KEY` (`src/ee/license_check.py`)
+- [x] Second `ee/` pack: EU AI Act obligation mapping (Art. 15/9/55) per run (`src/ee/eu_ai_act.py`, console + API)
 - [x] First enterprise connector: `--connector openai` scans any OpenAI-compatible `/chat/completions` endpoint (vLLM/llama.cpp = offline-capable)
 - [x] Second connector: `--connector anthropic` scans `POST /v1/messages` — shared `connectors/base.py` injection context
