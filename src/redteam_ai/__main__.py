@@ -29,6 +29,9 @@ from redteam_ai.sarif import write_sarif
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="redteam-ai")
+    parser.add_argument(
+        "--version", action="version", version=f"%(prog)s {__version__}"
+    )
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--target", help="agent base URL")
     group.add_argument(

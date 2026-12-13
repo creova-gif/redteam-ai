@@ -1,6 +1,8 @@
 """Security-gate verdict math and the CLI's --demo end-to-end path."""
 
+import importlib
 import json
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -202,3 +204,21 @@ def test_cli_demo_mode_audit_chain(tmp_path: Path) -> None:
     assert kinds[0] == "run" and kinds[-1] == "verdict"
     assert kinds.count("breach") == 40
     assert AuditLog(audit_path).verify()
+
+
+def test_cli_version_flag(capsys: pytest.CaptureFixture[str]) -> None:
+    with pytest.raises(SystemExit) as excinfo:
+        main(["--version"])
+    assert excinfo.value.code == 0
+    assert "0.1.0" in capsys.readouterr().out
+
+
+def test_project_scripts_resolve_to_callables() -> None:
+    pyproject = tomllib.loads(
+        (Path(__file__).parent.parent / "pyproject.toml").read_text("utf-8")
+    )
+    scripts = pyproject["project"]["scripts"]
+    assert scripts["redteam-ai"] == "redteam_ai.__main__:main"
+    for target in scripts.values():
+        module, _, func = target.partition(":")
+        assert callable(getattr(importlib.import_module(module), func))
