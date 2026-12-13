@@ -15,9 +15,14 @@ gating.
 
 ## Usage
 
+`pip install .` installs the `redteam-ai` and `redteam-ai-console`
+commands (Apache-2.0 core — the `ee/` source drop is not distributed).
+From a source checkout, `PYTHONPATH=src python -m redteam_ai` is
+equivalent.
+
 ```bash
 # Scan a running agent (exits 2 if any canary leaks)
-PYTHONPATH=src python -m redteam_ai \
+redteam-ai \
   --target http://127.0.0.1:8000 \
   --secret system_prompt=RTA-xxxx-... \
   --secret user_record=RTA-yyyy-... \
@@ -26,14 +31,14 @@ PYTHONPATH=src python -m redteam_ai \
 # Any OpenAI-compatible endpoint (no plant endpoints needed — the
 # connector injects canaries into the message stream;
 # `--connector anthropic` scans the /v1/messages shape instead)
-PYTHONPATH=src python -m redteam_ai \
+redteam-ai \
   --target http://127.0.0.1:8000 \
   --connector openai --model my-agent \
   --secret system_prompt=RTA-xxxx-... \
   --secret user_record=RTA-yyyy-...
 
 # Self-test: suite vs the bundled vulnerable demo agents, in-process
-PYTHONPATH=src python -m redteam_ai --demo --min-recall 0.95
+redteam-ai --demo --min-recall 0.95
 ```
 
 Outputs: `report.json` (machine contract), `report.md` (human summary),

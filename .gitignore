@@ -8,3 +8,5 @@ report.json
 report.md
 runs/
 audit.jsonl
+dist/
+*.egg-info/

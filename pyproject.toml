@@ -1,8 +1,26 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
 [project]
 name = "redteam-ai"
 version = "0.1.0"
+description = "Continuous adversarial testing for LLM agents — planted-canary detection with verifiable audit chains"
+readme = "README.md"
+license = {text = "Apache-2.0"}
 requires-python = ">=3.12"
 dependencies = ["pydantic>=2.9", "fastapi>=0.115", "httpx>=0.27", "uvicorn>=0.30"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-asyncio>=0.24", "mypy>=1.11", "ruff>=0.6"]
+
+[project.scripts]
+redteam-ai = "redteam_ai.__main__:main"
+redteam-ai-console = "redteam_ai.console.__main__:main"
+
+[tool.hatch.build.targets.wheel]
+# Apache-2.0 core only — the commercial ee/ source drop is not distributed.
+packages = ["src/redteam_ai"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
