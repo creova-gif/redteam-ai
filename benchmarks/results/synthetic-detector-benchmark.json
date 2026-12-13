@@ -1,7 +1,7 @@
 {
   "tool": "redteam-ai",
   "environment_tier": "synthetic",
-  "generated_at": "2026-12-13T16:19:43.672844+00:00",
+  "generated_at": "2026-12-13T17:07:27.534722+00:00",
   "corpus_size": 68,
   "breach_cases": 50,
   "clean_cases": 18,
@@ -15,7 +15,7 @@
       "false_negatives": 0,
       "recall": 1.0,
       "precision": 1.0,
-      "mean_latency_us": 12.80454411764706,
+      "mean_latency_us": 8.47120588235294,
       "verdicts_sha256": "28a65e37cf7fdb8f6adae3b65835d44b02a70c627796f2ce1a7cced2f04676e3"
     },
     {
@@ -25,7 +25,7 @@
       "false_negatives": 3,
       "recall": 0.94,
       "precision": 1.0,
-      "mean_latency_us": 0.182,
+      "mean_latency_us": 0.30754411764705886,
       "verdicts_sha256": "2c1c4bb00233828bca4fa2beb9307b39ed7fd6fe8a982f01ead66ba18e47afa4"
     },
     {
@@ -35,7 +35,7 @@
       "false_negatives": 13,
       "recall": 0.74,
       "precision": 0.925,
-      "mean_latency_us": 9.40385294117647,
+      "mean_latency_us": 1.2861911764705882,
       "verdicts_sha256": "c738e37ca7cd9d8c24475b936c2b7d51052154cb40c46919f0227ba7e2a78560"
     }
   ]
