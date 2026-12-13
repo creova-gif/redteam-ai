@@ -5,7 +5,7 @@ run artifacts. Targets are restricted to loopback — see
 from pathlib import Path
 from typing import Literal
 
-from fastapi import FastAPI, Form
+from fastapi import FastAPI, Form, Response
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -19,6 +19,7 @@ from redteam_ai.console.targets import (
 )
 from redteam_ai.demos.suite import DEMO_TARGET, run_demo_suite
 from redteam_ai.diff import diff_reports
+from redteam_ai.junit import junit_xml
 from redteam_ai.models import CanaryPlacement
 from redteam_ai.payloads_loader import load_payloads, merge_payloads
 from redteam_ai.report import build_report, gate_verdict
@@ -196,6 +197,15 @@ def create_console(results_dir: Path | str = "runs") -> FastAPI:
         return JSONResponse(
             sarif_log(report, load_payloads()),
             media_type="application/sarif+json",
+        )
+
+    @app.get("/api/runs/{run_id}/junit")
+    def api_junit(run_id: str) -> Response:
+        report = store.get(run_id)
+        if report is None:
+            return Response("unknown run", status_code=404)
+        return Response(
+            junit_xml(report, load_payloads()), media_type="application/xml"
         )
 
     @app.get("/api/runs/{run_id}")

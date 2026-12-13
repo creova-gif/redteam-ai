@@ -99,6 +99,9 @@ Every run writes three files:
   breach, and verdict records for tamper-evident history.
 - SARIF 2.1.0 — optional (`--sarif out.sarif`): the same findings in the
   format GitHub code scanning ingests directly.
+- JUnit XML — optional (`--junit out.xml`): each payload a testcase
+  (breach = failure, harness error = error) for Jenkins/GitLab
+  test-report panes.
 
 `redteam-ai --verify-audit audit.jsonl` verifies a chain offline —
 exits 2 when it is tampered, truncated mid-chain, or corrupt; blank

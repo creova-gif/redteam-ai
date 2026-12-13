@@ -16,6 +16,7 @@ from redteam_ai.connectors.openai_compat import (
 )
 from redteam_ai.demos.suite import DEMO_TARGET, run_demo_suite
 from redteam_ai.diff import diff_reports
+from redteam_ai.junit import write_junit
 from redteam_ai.models import CanaryPlacement
 from redteam_ai.payloads_loader import merge_payloads
 from redteam_ai.report import (
@@ -63,6 +64,11 @@ def main(argv: list[str] | None = None) -> int:
         "--sarif",
         default=None,
         help="also write a SARIF 2.1.0 log (GitHub code scanning) to this path",
+    )
+    parser.add_argument(
+        "--junit",
+        default=None,
+        help="also write a JUnit XML report (Jenkins/GitLab test panes) to this path",
     )
     parser.add_argument("--audit", default=None, help="append run records to this JSONL log")
     parser.add_argument(
@@ -196,6 +202,8 @@ def main(argv: list[str] | None = None) -> int:
     write_reports(report, Path(args.report_json), Path(args.report_md))
     if args.sarif:
         write_sarif(report, Path(args.sarif), payloads=payloads)
+    if args.junit:
+        write_junit(report, Path(args.junit), payloads=payloads)
     code = gate_verdict(
         report, fail_on_breach=args.fail_on_breach, min_recall=args.min_recall
     )

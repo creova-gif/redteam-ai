@@ -42,7 +42,8 @@ redteam-ai --demo --min-recall 0.95
 ```
 
 Outputs: `report.json` (machine contract), `report.md` (human summary),
-`--sarif out.sarif` (SARIF 2.1.0 for GitHub code scanning).
+`--sarif out.sarif` (SARIF 2.1.0 for GitHub code scanning),
+`--junit out.xml` (JUnit for Jenkins/GitLab test panes).
 `--diff base_report.json head_report.json` compares two stored reports
 and exits 2 when new breaches appear or previously-tested payloads start
 erroring — the regression gate for CI. See `docs/security-gate.md` for
