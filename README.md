@@ -36,7 +36,8 @@ PYTHONPATH=src python -m redteam_ai \
 PYTHONPATH=src python -m redteam_ai --demo --min-recall 0.95
 ```
 
-Outputs: `report.json` (machine contract), `report.md` (human summary).
+Outputs: `report.json` (machine contract), `report.md` (human summary),
+`--sarif out.sarif` (SARIF 2.1.0 for GitHub code scanning).
 See `docs/security-gate.md` for the PR-gate workflow.
 
 ## Console

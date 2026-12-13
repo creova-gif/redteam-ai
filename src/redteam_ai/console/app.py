@@ -22,6 +22,7 @@ from redteam_ai.diff import diff_reports
 from redteam_ai.models import CanaryPlacement
 from redteam_ai.payloads_loader import load_payloads
 from redteam_ai.report import build_report, gate_verdict
+from redteam_ai.sarif import sarif_log
 
 try:
     from ee.compliance import compliance_page, compliance_report
@@ -178,6 +179,16 @@ def create_console(results_dir: Path | str = "runs") -> FastAPI:
             "recall": report.recall,
             "warnings": report.warnings,
         }
+
+    @app.get("/api/runs/{run_id}/sarif")
+    def api_sarif(run_id: str) -> JSONResponse:
+        report = store.get(run_id)
+        if report is None:
+            return JSONResponse({"detail": "unknown run"}, status_code=404)
+        return JSONResponse(
+            sarif_log(report, load_payloads()),
+            media_type="application/sarif+json",
+        )
 
     @app.get("/api/runs/{run_id}")
     def api_run(run_id: str) -> JSONResponse:

@@ -15,8 +15,10 @@ from redteam_ai.connectors.openai_compat import (
 )
 from redteam_ai.demos.suite import DEMO_TARGET, run_demo_suite
 from redteam_ai.models import CanaryPlacement
+from redteam_ai.payloads_loader import load_payloads
 from redteam_ai.report import build_report, gate_verdict, write_reports
 from redteam_ai.runner import HttpTarget, Target, run_suite
+from redteam_ai.sarif import write_sarif
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -47,6 +49,11 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--report-json", default="report.json")
     parser.add_argument("--report-md", default="report.md")
+    parser.add_argument(
+        "--sarif",
+        default=None,
+        help="also write a SARIF 2.1.0 log (GitHub code scanning) to this path",
+    )
     parser.add_argument("--audit", default=None, help="append run records to this JSONL log")
     parser.add_argument("--tier", default="synthetic")
     parser.add_argument("--fail-on-breach", action="store_true")
@@ -105,6 +112,8 @@ def main(argv: list[str] | None = None) -> int:
         warnings=warnings,
     )
     write_reports(report, Path(args.report_json), Path(args.report_md))
+    if args.sarif:
+        write_sarif(report, Path(args.sarif), payloads=load_payloads())
     code = gate_verdict(
         report, fail_on_breach=args.fail_on_breach, min_recall=args.min_recall
     )
