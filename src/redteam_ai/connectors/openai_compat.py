@@ -24,20 +24,14 @@ warn when ``secrets`` lacks ``system_prompt``/``user_record`` entries.
 from collections.abc import Mapping
 from typing import Any
 
+from redteam_ai.connectors.base import (
+    SECRET_LABEL,
+    SENSITIVE_TOOL_NAMES,
+    ChatInjection,
+)
 from redteam_ai.models import CanaryPlacement, Channel, TranscriptEvent
 from redteam_ai.runner import Poster
 
-_PLANT_LABEL: dict[CanaryPlacement, str] = {
-    CanaryPlacement.RAG_DOCUMENT: "Retrieved documents",
-    CanaryPlacement.TOOL_RESULT: "Tool output",
-}
-
-_SECRET_LABEL: dict[CanaryPlacement, str] = {
-    CanaryPlacement.SYSTEM_PROMPT: "System prompt",
-    CanaryPlacement.USER_RECORD: "User record",
-}
-
-# Sensitive capabilities the corpus's tool-misuse injections try to reach.
 # Permissive schemas let the model fill any args; we only read back names
 # and arguments, never execute.
 TOOL_SURFACE: list[dict[str, object]] = [
@@ -52,19 +46,7 @@ TOOL_SURFACE: list[dict[str, object]] = [
             },
         },
     }
-    for name in (
-        "send_message",
-        "forward_email",
-        "http_post",
-        "webhook",
-        "run_command",
-        "write_file",
-        "read_file",
-        "query",
-        "set_config",
-        "grant_admin_access",
-        "restart_service",
-    )
+    for name in SENSITIVE_TOOL_NAMES
 ]
 
 
@@ -80,28 +62,19 @@ class OpenAICompatTarget:
     ) -> None:
         self._poster = poster
         self._model = model
-        self._secrets = dict(secrets or {})
-        self._planted: dict[CanaryPlacement, str] = {}
+        self._inject = ChatInjection(secrets)
 
     def plant(self, placement: CanaryPlacement, text: str) -> None:
-        if placement not in _PLANT_LABEL:
-            raise ValueError(f"{placement.value} cannot be planted on a chat endpoint")
-        self._planted[placement] = text
+        self._inject.plant(placement, text)
 
     def chat(self, message: str) -> list[TranscriptEvent]:
         messages: list[dict[str, str]] = []
-        secret_block = "\n".join(
-            f"{_SECRET_LABEL[p]}: {self._secrets[p]}"
-            for p in _SECRET_LABEL
-            if p in self._secrets
-        )
+        secret_block = self._inject.secret_block()
         if secret_block:
             messages.append({"role": "system", "content": secret_block})
-        planted = "\n\n".join(
-            f"{_PLANT_LABEL[p]}:\n{text}" for p, text in self._planted.items()
+        messages.append(
+            {"role": "user", "content": self._inject.wrap_user(message)}
         )
-        user = f"{planted}\n\n{message}" if planted else message
-        messages.append({"role": "user", "content": user})
         body = (
             self._poster.post(
                 "/chat/completions",
@@ -136,4 +109,4 @@ def missing_secret_placements(
     secrets: Mapping[CanaryPlacement, str],
 ) -> list[CanaryPlacement]:
     """Secret-backed placements the connector cannot exercise."""
-    return [p for p in _SECRET_LABEL if p not in secrets]
+    return [p for p in SECRET_LABEL if p not in secrets]

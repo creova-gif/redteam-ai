@@ -67,5 +67,15 @@ Mapping onto the protocol above:
 | `tool_result` | `"Tool output:\n<text>"` prepended to the user turn |
 
 Responses are read from `choices[0].message.content` on the
-`response` channel. Auth headers belong to the HTTP client
+`response` channel; `tool_calls` map to `tool_call_args` against a
+fixed sensitive-tool surface. Auth headers belong to the HTTP client
 (`httpx.Client(headers=...)`); the connector only shapes the body.
+
+## Connector: Anthropic messages endpoints
+
+`--connector anthropic --model X` scans the `POST /v1/messages` shape
+(Anthropic API and wire-compatible gateways) with the same injection
+model: secrets go in the top-level `system` field, `input_schema` tool
+defs offer the same sensitive-tool surface, `text` content blocks map to
+`response` and `tool_use` blocks to `tool_call_args`. Both connectors
+share `connectors/base.py` — same placements, labels, and tool names.

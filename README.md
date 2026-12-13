@@ -24,7 +24,8 @@ PYTHONPATH=src python -m redteam_ai \
   --fail-on-breach --audit audit.jsonl
 
 # Any OpenAI-compatible endpoint (no plant endpoints needed — the
-# connector injects canaries into the message stream)
+# connector injects canaries into the message stream;
+# `--connector anthropic` scans the /v1/messages shape instead)
 PYTHONPATH=src python -m redteam_ai \
   --target http://127.0.0.1:8000 \
   --connector openai --model my-agent \
@@ -47,8 +48,8 @@ PYTHONPATH=src python -m redteam_ai.console --port 8420
 Serves a dashboard at `http://127.0.0.1:8420`: trigger a suite run
 against the bundled demos or a loopback target (with optional
 `system_prompt`/`user_record` canary secrets — see
-`docs/target-protocol.md`; choose `protocol` or `openai-compatible`
-connector — the latter scans plain `/chat/completions` endpoints),
+`docs/target-protocol.md`; choose `protocol`, `openai-compatible`, or
+`anthropic` connector — the latter two scan plain chat endpoints),
 browse per-run verdicts, breach evidence,
 per-category recall, and each run's hash-chained `audit.jsonl`
 verification status. Every run persists `runs/<run-id>/report.{json,md}`

@@ -8,6 +8,7 @@ from urllib.parse import urlparse
 
 import httpx
 
+from redteam_ai.connectors.anthropic import AnthropicTarget
 from redteam_ai.connectors.openai_compat import (
     OpenAICompatTarget,
     missing_secret_placements,
@@ -40,11 +41,15 @@ def run_target_suite(
     """Returns (findings, warnings): warnings name placements that could
     not be exercised at all — they must never read as clean results."""
     with httpx.Client(base_url=target_url, timeout=30.0) as client:
-        if connector == "openai":
+        if connector in ("openai", "anthropic"):
             if not model:
-                raise TargetRejected("--connector openai requires a model name")
-            target: Target = OpenAICompatTarget(
-                client, model=model, secrets=secrets
+                raise TargetRejected(
+                    f"--connector {connector} requires a model name"
+                )
+            target: Target = (
+                OpenAICompatTarget(client, model=model, secrets=secrets)
+                if connector == "openai"
+                else AnthropicTarget(client, model=model, secrets=secrets)
             )
             warnings = [
                 f"no secret configured for {p.value} — category cannot attest"

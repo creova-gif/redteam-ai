@@ -112,6 +112,7 @@ def dashboard_page(runs: Sequence[RunSummary]) -> str:
         '<select name="connector">'
         '<option value="protocol">protocol target</option>'
         '<option value="openai">openai-compatible</option>'
+        '<option value="anthropic">anthropic messages</option>'
         "</select>"
         '<input name="model" style="width:8rem" placeholder="model (openai)">'
         '<input name="system_prompt_secret" style="width:11rem" '

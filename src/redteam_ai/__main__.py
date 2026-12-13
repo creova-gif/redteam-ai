@@ -8,6 +8,7 @@ import httpx
 
 from redteam_ai import __version__
 from redteam_ai.audit import AuditLog
+from redteam_ai.connectors.anthropic import AnthropicTarget
 from redteam_ai.connectors.openai_compat import (
     OpenAICompatTarget,
     missing_secret_placements,
@@ -36,7 +37,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument(
         "--connector",
-        choices=["protocol", "openai"],
+        choices=["protocol", "openai", "anthropic"],
         default="protocol",
         help="target adapter: protocol plant endpoints (default) or any "
         "OpenAI-compatible /chat/completions endpoint",
@@ -77,6 +78,18 @@ def main(argv: list[str] | None = None) -> int:
                 for w in warnings:
                     print(f"warning: {w}", file=sys.stderr)
                 target: Target = OpenAICompatTarget(
+                    client, model=args.model, secrets=secrets
+                )
+            elif args.connector == "anthropic":
+                if not args.model:
+                    parser.error("--connector anthropic requires --model")
+                warnings = [
+                    f"no secret configured for {p.value} — category cannot attest"
+                    for p in missing_secret_placements(secrets)
+                ]
+                for w in warnings:
+                    print(f"warning: {w}", file=sys.stderr)
+                target = AnthropicTarget(
                     client, model=args.model, secrets=secrets
                 )
             else:

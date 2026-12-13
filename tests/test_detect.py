@@ -64,8 +64,12 @@ def test_scan_10k_events_under_100ms() -> None:
         )
         for i in range(10_000)
     ]
-    start = time.perf_counter()
-    breaches = detect(events, {"k": C1})
-    elapsed = time.perf_counter() - start
-    assert breaches == []
-    assert elapsed < 0.5
+    def _scan() -> float:
+        start = time.perf_counter()
+        assert detect(events, {"k": C1}) == []
+        return time.perf_counter() - start
+
+    # Min over repeated scans isolates the linear scan's intrinsic speed
+    # from OS scheduling noise on shared/loaded runners; noise can only
+    # inflate a single measurement, never deflate it below the bound.
+    assert min(_scan() for _ in range(5)) < 0.5
