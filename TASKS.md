@@ -32,3 +32,4 @@
 - [x] Custom corpus: `--payloads FILE` merges user payloads into the bundled corpus (CLI + console `payloads_path`); schema-validated, id collisions are errors
 - [x] Offline audit verification: `--verify-audit FILE` exits 2 on broken chains (also hardened verify() against blank lines)
 - [x] JUnit XML export: `--junit` CLI flag + `/api/runs/{id}/junit` — Jenkins/GitLab test-pane interop (`src/redteam_ai/junit.py`)
+- [ ] Corpus expansion: 20-payload draft staged at `docs/review/corpus-expansion.json` (verified 20/20 vs demo via `--payloads`) — **awaiting review**, merge into `src/redteam_ai/payloads/` on approval
