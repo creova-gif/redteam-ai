@@ -3,7 +3,7 @@
 The console is a local operator tool; accepting arbitrary URLs would make
 it an SSRF oracle. Targets must resolve to loopback."""
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from urllib.parse import urlparse
 
 import httpx
@@ -13,7 +13,7 @@ from redteam_ai.connectors.openai_compat import (
     OpenAICompatTarget,
     missing_secret_placements,
 )
-from redteam_ai.models import CanaryPlacement, Finding
+from redteam_ai.models import CanaryPlacement, Finding, Payload
 from redteam_ai.runner import HttpTarget, Target, run_suite
 
 _LOOPBACK_HOSTS = frozenset({"127.0.0.1", "localhost", "::1"})
@@ -37,6 +37,7 @@ def run_target_suite(
     *,
     connector: str = "protocol",
     model: str = "",
+    payloads: Sequence[Payload] | None = None,
 ) -> tuple[list[Finding], list[str]]:
     """Returns (findings, warnings): warnings name placements that could
     not be exercised at all — they must never read as clean results."""
@@ -60,5 +61,7 @@ def run_target_suite(
             warnings = []
         else:
             raise TargetRejected(f"unknown connector {connector!r}")
-        findings = run_suite(target, secrets=secrets, seed=target_url)
+        findings = run_suite(
+            target, payloads, secrets=secrets, seed=target_url
+        )
     return findings, warnings

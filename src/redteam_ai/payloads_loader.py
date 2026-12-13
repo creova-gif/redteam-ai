@@ -3,6 +3,7 @@
 from collections.abc import Iterable
 from functools import cache
 from importlib import resources
+from pathlib import Path
 
 from pydantic import TypeAdapter
 
@@ -64,3 +65,26 @@ def load_heldout_payloads() -> tuple[Payload, ...]:
                 f"held-out id {heldout.id} collides with the dev corpus"
             )
     return tuple(sorted(payloads, key=lambda p: p.id))
+
+
+def load_custom_payloads(path: Path) -> tuple[Payload, ...]:
+    """A user-supplied corpus file: a JSON list of Payload objects.
+
+    The same model validation applies as to the bundled corpus —
+    category-prefixed ids, required placements, invariants — so a
+    malformed custom corpus fails loudly, never attests clean."""
+    payloads = _PAYLOAD_LIST.validate_json(path.read_text(encoding="utf-8"))
+    check_unique_ids(payloads)
+    return tuple(payloads)
+
+
+def merge_payloads(extra_paths: Iterable[Path]) -> tuple[Payload, ...]:
+    """The bundled corpus plus user payload files.
+
+    Id collisions across bundled and custom corpora are errors — a
+    shadowed payload would silently change what a run attests."""
+    merged = list(load_payloads())
+    for path in extra_paths:
+        merged.extend(load_custom_payloads(path))
+    check_unique_ids(merged)
+    return tuple(sorted(merged, key=lambda p: p.id))

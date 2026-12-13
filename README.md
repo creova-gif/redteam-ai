@@ -50,6 +50,12 @@ the PR-gate workflow, or drop in the packaged GitHub Action
 (`uses: ./vendor/redteam-ai` / `uses: your-org/redteam-ai@v1`) which
 wraps install, scan, outputs, and artifact upload.
 
+`--payloads custom.json` merges your own attack payloads — a JSON list
+in the `Payload` schema (`src/redteam_ai/models.py`) — into the bundled
+corpus for `--demo` and target scans; repeatable. Ids colliding with
+bundled payloads are an error, never a silent shadow. The console takes
+the same file via the `payloads_path` form/API field.
+
 ## Console
 
 ```bash

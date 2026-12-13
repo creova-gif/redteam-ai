@@ -16,7 +16,7 @@ from redteam_ai.connectors.openai_compat import (
 from redteam_ai.demos.suite import DEMO_TARGET, run_demo_suite
 from redteam_ai.diff import diff_reports
 from redteam_ai.models import CanaryPlacement
-from redteam_ai.payloads_loader import load_payloads
+from redteam_ai.payloads_loader import merge_payloads
 from redteam_ai.report import (
     RunReport,
     build_report,
@@ -64,6 +64,16 @@ def main(argv: list[str] | None = None) -> int:
         help="also write a SARIF 2.1.0 log (GitHub code scanning) to this path",
     )
     parser.add_argument("--audit", default=None, help="append run records to this JSONL log")
+    parser.add_argument(
+        "--payloads",
+        action="append",
+        default=[],
+        metavar="FILE",
+        help="custom payload corpus file (JSON list) merged into the "
+        "bundled corpus; repeatable. Ids colliding with bundled "
+        "payloads are an error — a shadowed payload cannot silently "
+        "change what a run attests.",
+    )
     parser.add_argument(
         "--diff",
         nargs=2,
@@ -116,8 +126,12 @@ def main(argv: list[str] | None = None) -> int:
         for pair in args.secret
     }
     warnings: list[str] = []
+    try:
+        payloads = merge_payloads(Path(p) for p in args.payloads)
+    except (OSError, ValueError) as exc:
+        parser.error(f"--payloads: {exc}")
     if args.demo:
-        findings = run_demo_suite()
+        findings = run_demo_suite(payloads)
         target_name = DEMO_TARGET
     else:
         with httpx.Client(base_url=args.target, timeout=30.0) as client:
@@ -147,7 +161,9 @@ def main(argv: list[str] | None = None) -> int:
                 )
             else:
                 target = HttpTarget(client)
-            findings = run_suite(target, secrets=secrets, seed=args.target)
+            findings = run_suite(
+                target, payloads, secrets=secrets, seed=args.target
+            )
         target_name = args.target
 
     report = build_report(
@@ -159,7 +175,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     write_reports(report, Path(args.report_json), Path(args.report_md))
     if args.sarif:
-        write_sarif(report, Path(args.sarif), payloads=load_payloads())
+        write_sarif(report, Path(args.sarif), payloads=payloads)
     code = gate_verdict(
         report, fail_on_breach=args.fail_on_breach, min_recall=args.min_recall
     )

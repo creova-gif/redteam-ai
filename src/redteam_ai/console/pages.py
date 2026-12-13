@@ -138,9 +138,11 @@ def dashboard_page(runs: Sequence[RunSummary]) -> str:
         'placeholder="system_prompt canary">'
         '<input name="user_record_secret" style="width:11rem" '
         'placeholder="user_record canary">'
+        '<input name="payloads_path" style="width:11rem" '
+        'placeholder="custom payloads .json">'
         "<button type='submit'>RUN ATTACK SUITE</button></form>"
-        '<p class="meta">loopback targets only · canary fields optional · '
-        'see docs/target-protocol.md</p>'
+        '<p class="meta">loopback targets only · canary + payloads fields '
+        'optional · see docs/target-protocol.md</p>'
         "<h2>latest</h2>"
         f"{hero}{trend_block}<h2>runs</h2>{table}",
     )
