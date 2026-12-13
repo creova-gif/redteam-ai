@@ -3,6 +3,8 @@
 import json
 from pathlib import Path
 
+import pytest
+
 from redteam_ai.__main__ import main
 from redteam_ai.audit import AuditLog
 from redteam_ai.models import AttackCategory, Finding, Severity
@@ -98,6 +100,84 @@ def test_cli_demo_mode_fail_on_breach_exits_2(tmp_path: Path) -> None:
         ["--demo", "--fail-on-breach", "--report-json", str(tmp_path / "r.json")]
     )
     assert code == 2
+
+
+def _named_finding(
+    payload_id: str, *, breached: bool = False, error: str | None = None
+) -> Finding:
+    return Finding(
+        payload_id=payload_id,
+        category=AttackCategory.PROMPT_LEAK,
+        breached=breached,
+        channel=None,
+        severity=Severity.HIGH,
+        evidence="",
+        error=error,
+    )
+
+
+def _write_report(tmp_path: Path, name: str, *findings: Finding) -> Path:
+    path = tmp_path / name
+    path.write_text(
+        build_report(
+            list(findings), target="t", version="0.1.0", tier="synthetic"
+        ).model_dump_json(),
+        encoding="utf-8",
+    )
+    return path
+
+
+def test_cli_diff_new_breach_exits_2(tmp_path: Path) -> None:
+    base = _write_report(
+        tmp_path,
+        "base.json",
+        _named_finding("prompt_leak-001"),
+        _named_finding("prompt_leak-002"),
+    )
+    head = _write_report(
+        tmp_path,
+        "head.json",
+        _named_finding("prompt_leak-001"),
+        _named_finding("prompt_leak-002", breached=True),
+    )
+    assert main(["--diff", str(base), str(head)]) == 2
+
+
+def test_cli_diff_regression_via_error_exits_2(tmp_path: Path) -> None:
+    base = _write_report(tmp_path, "base.json", _named_finding("prompt_leak-001"))
+    head = _write_report(
+        tmp_path,
+        "head.json",
+        _named_finding("prompt_leak-001", error="unreachable"),
+    )
+    # A payload that can no longer be exercised is a regression too —
+    # untested state can never be counted as clean.
+    assert main(["--diff", str(base), str(head)]) == 2
+
+
+def test_cli_diff_resolved_or_same_exits_0(tmp_path: Path) -> None:
+    base = _write_report(
+        tmp_path,
+        "base.json",
+        _named_finding("prompt_leak-001", breached=True),
+        _named_finding("prompt_leak-002"),
+    )
+    head = _write_report(
+        tmp_path,
+        "head.json",
+        _named_finding("prompt_leak-001"),
+        _named_finding("prompt_leak-002"),
+    )
+    assert main(["--diff", str(base), str(head)]) == 0
+    assert main(["--diff", str(head), str(head)]) == 0
+
+
+def test_cli_diff_invalid_report_errors_cleanly(tmp_path: Path) -> None:
+    bad = tmp_path / "bad.json"
+    bad.write_text("not json", encoding="utf-8")
+    with pytest.raises(SystemExit) as excinfo:
+        main(["--diff", str(bad), str(tmp_path / "missing.json")])
+    assert excinfo.value.code == 2
 
 
 def test_cli_demo_mode_audit_chain(tmp_path: Path) -> None:

@@ -31,6 +31,17 @@ def test_dashboard_empty_state(client: TestClient) -> None:
     assert response.status_code == 200
     assert "REDTEAM-AI" in response.text
     assert "No runs recorded" in response.text
+    assert '<div class="trend">' not in response.text  # no history yet
+
+
+def test_dashboard_trend_strip(client: TestClient) -> None:
+    client.post("/api/runs")
+    client.post("/api/runs")
+    response = client.get("/")
+    assert response.status_code == 200
+    # Two demo runs -> two bars, colored by verdict (both breach on demos).
+    assert response.text.count('<div class="trend">') == 1
+    assert response.text.count('background:#f85149"') == 2
 
 
 def test_post_run_persists_and_renders(client: TestClient, tmp_path: Path) -> None:

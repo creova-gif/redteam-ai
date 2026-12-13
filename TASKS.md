@@ -26,3 +26,4 @@
 - [x] SARIF 2.1.0 export: `--sarif` CLI flag + `/api/runs/{id}/sarif` — GitHub code-scanning interop (`src/redteam_ai/sarif.py`)
 - [x] First enterprise connector: `--connector openai` scans any OpenAI-compatible `/chat/completions` endpoint (vLLM/llama.cpp = offline-capable)
 - [x] Second connector: `--connector anthropic` scans `POST /v1/messages` — shared `connectors/base.py` injection context
+- [x] Dashboard trend strip: last-30-runs verdict bars for visible recall drift + `--diff` CLI regression gate (exit 2 on new breaches / newly-erroring payloads)

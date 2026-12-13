@@ -41,6 +41,9 @@ cursor:pointer}
 button:hover{border-color:#ff7b72}
 .evidence{color:#8b949e;font-size:.78rem;max-width:32rem;
 overflow-wrap:anywhere}
+.trend{display:flex;align-items:flex-end;gap:4px;height:60px;
+margin-top:1rem}
+.trend a{display:inline-block;width:18px;min-height:2px;border-radius:2px}
 """
 
 
@@ -103,6 +106,22 @@ def dashboard_page(runs: Sequence[RunSummary]) -> str:
         else "<table><tr><th>Run</th><th>Target</th><th>Breaches</th>"
         f"<th>Success</th><th>Errors</th><th>Verdict</th><th>Δ</th></tr>{rows}</table>"
     )
+    # Oldest -> newest, capped at the 30 most recent runs.
+    chronological = list(reversed(runs))[-30:]
+    trend = "".join(
+        f'<a href="/runs/{r.run_id}" title="{r.run_id} — '
+        f'{r.detected}/{r.total} breached ({r.recall:.0%})" '
+        f'style="height:{max(2, round(r.recall * 56))}px;'
+        f'background:{_trend_color(r)}"></a>'
+        for r in chronological
+    )
+    trend_block = (
+        f'<div class="trend">{trend}</div>'
+        '<p class="meta">attack success per run, oldest → newest '
+        f"({len(chronological)} of {len(runs)} runs)</p>"
+        if trend
+        else ""
+    )
     return _page(
         "console",
         "<h1>REDTEAM-AI // adversarial console</h1>"
@@ -123,8 +142,14 @@ def dashboard_page(runs: Sequence[RunSummary]) -> str:
         '<p class="meta">loopback targets only · canary fields optional · '
         'see docs/target-protocol.md</p>'
         "<h2>latest</h2>"
-        f"{hero}<h2>runs</h2>{table}",
+        f"{hero}{trend_block}<h2>runs</h2>{table}",
     )
+
+
+def _trend_color(run: RunSummary) -> str:
+    if run.errored:
+        return "#d29922"
+    return "#f85149" if run.detected else "#3fb950"
 
 
 def _finding_rows(findings: Sequence[Finding]) -> str:

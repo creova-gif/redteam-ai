@@ -38,7 +38,10 @@ PYTHONPATH=src python -m redteam_ai --demo --min-recall 0.95
 
 Outputs: `report.json` (machine contract), `report.md` (human summary),
 `--sarif out.sarif` (SARIF 2.1.0 for GitHub code scanning).
-See `docs/security-gate.md` for the PR-gate workflow.
+`--diff base_report.json head_report.json` compares two stored reports
+and exits 2 when new breaches appear or previously-tested payloads start
+erroring — the regression gate for CI. See `docs/security-gate.md` for
+the PR-gate workflow.
 
 ## Console
 
@@ -57,8 +60,10 @@ verification status. Every run persists `runs/<run-id>/report.{json,md}`
 + `audit.jsonl` — the same artifacts CI consumes. JSON API:
 `GET/POST /api/runs`, `GET /api/runs/{id}`, `GET
 /api/runs/{id}/diff/{base}` (new breaches / resolved / erroring
-transitions between runs). `--interval-minutes N` re-runs the demo suite
-continuously. When the `ee/` pack is installed, each run also gets an
+transitions between runs). The dashboard renders a trend strip of the
+last 30 runs (red = breach, amber = harness error, green = clean) so
+recall drift is visible at a glance. `--interval-minutes N` re-runs the
+demo suite continuously. When the `ee/` pack is installed, each run also gets an
 OWASP LLM Top-10 compliance page + `GET /api/runs/{id}/compliance`
 (pass / fail / partial / untested per control — an untested control is
 never reported as passing).

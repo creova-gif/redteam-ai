@@ -14,16 +14,22 @@ from redteam_ai.connectors.openai_compat import (
     missing_secret_placements,
 )
 from redteam_ai.demos.suite import DEMO_TARGET, run_demo_suite
+from redteam_ai.diff import diff_reports
 from redteam_ai.models import CanaryPlacement
 from redteam_ai.payloads_loader import load_payloads
-from redteam_ai.report import build_report, gate_verdict, write_reports
+from redteam_ai.report import (
+    RunReport,
+    build_report,
+    gate_verdict,
+    write_reports,
+)
 from redteam_ai.runner import HttpTarget, Target, run_suite
 from redteam_ai.sarif import write_sarif
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="redteam-ai")
-    group = parser.add_mutually_exclusive_group(required=True)
+    group = parser.add_mutually_exclusive_group()
     group.add_argument("--target", help="agent base URL")
     group.add_argument(
         "--demo",
@@ -55,6 +61,13 @@ def main(argv: list[str] | None = None) -> int:
         help="also write a SARIF 2.1.0 log (GitHub code scanning) to this path",
     )
     parser.add_argument("--audit", default=None, help="append run records to this JSONL log")
+    parser.add_argument(
+        "--diff",
+        nargs=2,
+        metavar=("BASE_JSON", "HEAD_JSON"),
+        help="compare two report.json files; exits 2 when HEAD regresses "
+        "(new breaches or payloads now erroring vs BASE)",
+    )
     parser.add_argument("--tier", default="synthetic")
     parser.add_argument("--fail-on-breach", action="store_true")
     parser.add_argument(
@@ -64,6 +77,36 @@ def main(argv: list[str] | None = None) -> int:
         help="fail when detection recall falls below this threshold (self-test)",
     )
     args = parser.parse_args(argv)
+
+    if not args.diff and args.target is None and not args.demo:
+        parser.error(
+            "one of the arguments --target --demo is required "
+            "(or --diff to compare two reports)"
+        )
+
+    if args.diff:
+        try:
+            base = RunReport.model_validate_json(
+                Path(args.diff[0]).read_text(encoding="utf-8")
+            )
+            head = RunReport.model_validate_json(
+                Path(args.diff[1]).read_text(encoding="utf-8")
+            )
+        except (OSError, ValueError) as exc:
+            parser.error(f"--diff could not load a report: {exc}")
+        diff = diff_reports(base, head)
+        print(
+            f"{base.target} -> {head.target}: "
+            f"{len(diff.new_breaches)} new breaches, "
+            f"{len(diff.resolved)} resolved, "
+            f"{len(diff.now_erroring)} now erroring, "
+            f"{diff.still_breaching} still breaching, {diff.clean} clean"
+        )
+        for finding in diff.new_breaches:
+            print(f"  + BREACH {finding.payload_id} via {finding.channel}")
+        for finding in diff.now_erroring:
+            print(f"  ~ ERROR  {finding.payload_id}: {finding.error}")
+        return 2 if (diff.new_breaches or diff.now_erroring) else 0
 
     secrets = {
         CanaryPlacement(pair.split("=", 1)[0]): pair.split("=", 1)[1]
