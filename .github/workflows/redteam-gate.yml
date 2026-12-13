@@ -13,10 +13,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install pydantic fastapi httpx
-      - run: python -m redteam_ai --demo --min-recall 0.95 --audit audit.jsonl
-        env:
-          PYTHONPATH: src
+      - run: pip install .
+      - run: redteam-ai --demo --min-recall 0.95 --audit audit.jsonl
       - uses: actions/upload-artifact@v4
         if: always()
         with:

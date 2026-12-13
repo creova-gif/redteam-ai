@@ -8,4 +8,4 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install pytest ruff mypy pydantic fastapi httpx uvicorn && ruff check src tests && mypy src && pytest
+      - run: pip install .[dev] && ruff check src tests && mypy src && pytest
