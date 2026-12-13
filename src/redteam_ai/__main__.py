@@ -1,6 +1,7 @@
 """CLI: python -m redteam_ai --target http://127.0.0.1:8000"""
 
 import argparse
+import json
 import sys
 from pathlib import Path
 
@@ -81,6 +82,12 @@ def main(argv: list[str] | None = None) -> int:
         help="compare two report.json files; exits 2 when HEAD regresses "
         "(new breaches or payloads now erroring vs BASE)",
     )
+    parser.add_argument(
+        "--verify-audit",
+        metavar="AUDIT_JSONL",
+        help="verify an audit chain file; exits 2 when the chain is broken "
+        "(tampered, truncated, or corrupt records)",
+    )
     parser.add_argument("--tier", default="synthetic")
     parser.add_argument("--fail-on-breach", action="store_true")
     parser.add_argument(
@@ -91,11 +98,24 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
 
-    if not args.diff and args.target is None and not args.demo:
+    if not args.diff and not args.verify_audit and args.target is None and not args.demo:
         parser.error(
             "one of the arguments --target --demo is required "
-            "(or --diff to compare two reports)"
+            "(or --diff / --verify-audit to inspect artifacts)"
         )
+
+    if args.verify_audit:
+        path = Path(args.verify_audit)
+        if not path.exists():
+            parser.error(f"--verify-audit: no such file: {path}")
+        try:
+            intact = AuditLog(path).verify()
+        except (json.JSONDecodeError, KeyError, TypeError):
+            intact = False
+        records = sum(1 for line in path.open(encoding="utf-8") if line.strip())
+        verdict = "intact" if intact else "BROKEN"
+        print(f"{path}: chain {verdict} ({records} records)")
+        return 0 if intact else 2
 
     if args.diff:
         try:

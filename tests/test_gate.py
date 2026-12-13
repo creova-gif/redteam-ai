@@ -222,3 +222,62 @@ def test_project_scripts_resolve_to_callables() -> None:
     for target in scripts.values():
         module, _, func = target.partition(":")
         assert callable(getattr(importlib.import_module(module), func))
+
+
+def test_cli_verify_audit_intact(tmp_path: Path) -> None:
+    audit = tmp_path / "audit.jsonl"
+    log = AuditLog(audit)
+    log.append("run", {"target": "demo"})
+    log.append("verdict", {"exit": 2})
+    assert main(["--verify-audit", str(audit)]) == 0
+
+
+def test_cli_verify_audit_tampered_exits_2(tmp_path: Path) -> None:
+    audit = tmp_path / "audit.jsonl"
+    log = AuditLog(audit)
+    log.append("run", {"target": "demo"})
+    log.append("breach", {"payload_id": "x"})
+    record = json.loads(audit.read_text(encoding="utf-8").splitlines()[0])
+    record["entry"]["data"]["target"] = "attacker-controlled"
+    audit.write_text(
+        json.dumps(record)
+        + "\n"
+        + audit.read_text(encoding="utf-8").splitlines()[1]
+        + "\n",
+        encoding="utf-8",
+    )
+    assert main(["--verify-audit", str(audit)]) == 2
+
+
+def test_cli_verify_audit_trailing_blank_line_stays_intact(
+    tmp_path: Path,
+) -> None:
+    # A blank line carries no entry — it cannot attest anything, so it
+    # must not mark evidence broken either.
+    audit = tmp_path / "audit.jsonl"
+    log = AuditLog(audit)
+    log.append("run", {"target": "demo"})
+    audit.write_text(
+        audit.read_text(encoding="utf-8") + "\n", encoding="utf-8"
+    )
+    assert main(["--verify-audit", str(audit)]) == 0
+
+
+def test_cli_verify_audit_deleted_record_exits_2(tmp_path: Path) -> None:
+    audit = tmp_path / "audit.jsonl"
+    log = AuditLog(audit)
+    for i in range(3):
+        log.append("run", {"i": i})
+    lines = audit.read_text(encoding="utf-8").splitlines()
+    del lines[1]
+    audit.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    assert main(["--verify-audit", str(audit)]) == 2
+
+
+def test_cli_verify_audit_corrupt_and_missing(tmp_path: Path) -> None:
+    garbage = tmp_path / "audit.jsonl"
+    garbage.write_text("not jsonl\n", encoding="utf-8")
+    assert main(["--verify-audit", str(garbage)]) == 2
+    with pytest.raises(SystemExit) as excinfo:
+        main(["--verify-audit", str(tmp_path / "missing.jsonl")])
+    assert excinfo.value.code == 2

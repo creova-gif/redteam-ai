@@ -100,6 +100,10 @@ Every run writes three files:
 - SARIF 2.1.0 — optional (`--sarif out.sarif`): the same findings in the
   format GitHub code scanning ingests directly.
 
+`redteam-ai --verify-audit audit.jsonl` verifies a chain offline —
+exits 2 when it is tampered, truncated mid-chain, or corrupt; blank
+lines carry no entry and are ignored.
+
 ## Self-test (`--demo`)
 
 `--demo` runs the suite in-process against the three bundled

@@ -30,3 +30,4 @@
 - [x] Real packaging: hatchling `pip install .` → `redteam-ai` + `redteam-ai-console` entry points; wheel ships payload corpus, excludes `ee/` (verified end-to-end)
 - [x] Reusable GitHub Action (`action.yml`): composite `uses:` step wrapping install → scan → outputs → artifact upload; consistency enforced by tests (verified arg-assembly end-to-end)
 - [x] Custom corpus: `--payloads FILE` merges user payloads into the bundled corpus (CLI + console `payloads_path`); schema-validated, id collisions are errors
+- [x] Offline audit verification: `--verify-audit FILE` exits 2 on broken chains (also hardened verify() against blank lines)

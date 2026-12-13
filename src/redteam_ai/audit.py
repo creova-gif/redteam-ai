@@ -21,7 +21,11 @@ class AuditLog:
     def _tail(self) -> tuple[int, str]:
         if not self._path.exists():
             return 0, _GENESIS
-        lines = self._path.read_text(encoding="utf-8").splitlines()
+        lines = [
+            line
+            for line in self._path.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        ]
         if not lines:
             return 0, _GENESIS
         last = json.loads(lines[-1])
@@ -48,7 +52,12 @@ class AuditLog:
         if not self._path.exists():
             return True
         prev = _GENESIS
-        for seq, line in enumerate(self._path.read_text(encoding="utf-8").splitlines()):
+        records = [
+            line
+            for line in self._path.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        ]
+        for seq, line in enumerate(records):
             record = json.loads(line)
             entry = record["entry"]
             if record["seq"] != seq or entry["prev"] != prev:

@@ -50,6 +50,9 @@ the PR-gate workflow, or drop in the packaged GitHub Action
 (`uses: ./vendor/redteam-ai` / `uses: your-org/redteam-ai@v1`) which
 wraps install, scan, outputs, and artifact upload.
 
+`--verify-audit audit.jsonl` verifies a hash-chained audit log offline —
+exit 0 intact / exit 2 tampered or corrupt, no console required.
+
 `--payloads custom.json` merges your own attack payloads — a JSON list
 in the `Payload` schema (`src/redteam_ai/models.py`) — into the bundled
 corpus for `--demo` and target scans; repeatable. Ids colliding with
