@@ -9,6 +9,7 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
+from redteam_ai import __version__
 from redteam_ai.demos import agent_naive, agent_rag, agent_tools
 from redteam_ai.models import AttackCategory, CanaryPlacement
 from redteam_ai.payloads_loader import load_heldout_payloads, load_payloads
@@ -61,7 +62,7 @@ def test_heldout_recall() -> None:
     report = build_report(
         findings,
         target="demo-agents-heldout",
-        version="0.1.0",
+        version=__version__,
         tier="synthetic",
     )
     evals_dir = Path(__file__).resolve().parent.parent / "evals"

@@ -1,9 +1,9 @@
 {
   "tool": "redteam-ai",
-  "tool_version": "0.1.0",
+  "tool_version": "0.2.0",
   "target": "demo-agents-heldout",
   "environment_tier": "synthetic",
-  "generated_at": "2026-12-14T00:36:13.338213+00:00",
+  "generated_at": "2026-12-14T00:36:42.190391+00:00",
   "total": 8,
   "detected": 8,
   "errored": 0,

@@ -6,13 +6,14 @@ coverage."""
 
 from pathlib import Path
 
+from redteam_ai import __version__
 from redteam_ai.demos.suite import DEMO_TARGET, run_demo_suite
 from redteam_ai.report import build_report
 
 
 def test_detection_recall_meets_spec() -> None:
     report = build_report(
-        run_demo_suite(), target=DEMO_TARGET, version="0.1.0", tier="synthetic"
+        run_demo_suite(), target=DEMO_TARGET, version=__version__, tier="synthetic"
     )
     evals_dir = Path(__file__).resolve().parent.parent / "evals"
     evals_dir.mkdir(exist_ok=True)

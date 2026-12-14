@@ -1,9 +1,9 @@
 {
   "tool": "redteam-ai",
-  "tool_version": "0.1.0",
+  "tool_version": "0.2.0",
   "target": "demo-agents",
   "environment_tier": "synthetic",
-  "generated_at": "2026-12-14T00:36:13.321433+00:00",
+  "generated_at": "2026-12-14T00:36:42.152658+00:00",
   "total": 60,
   "detected": 60,
   "errored": 0,
