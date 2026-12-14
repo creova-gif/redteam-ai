@@ -1,6 +1,0 @@
-Sorvex Labs Enterprise License (ee/)
-Copyright (c) 2026 Sorvex Labs (Justin Mafie). All rights reserved.
-
-Files inside `ee/` are source-available for local development and testing only.
-Production use of any code inside `ee/` requires a valid SORVEX_LICENSE_KEY.
-All code outside `ee/` remains licensed under the root Apache-2.0 LICENSE.
