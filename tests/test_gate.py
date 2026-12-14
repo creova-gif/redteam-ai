@@ -93,7 +93,7 @@ def test_cli_demo_mode_writes_reports_and_passes(tmp_path: Path) -> None:
     )
     assert code == 0
     report = json.loads(json_path.read_text(encoding="utf-8"))
-    assert report["total"] == 40 and report["target"] == "demo-agents"
+    assert report["total"] == 60 and report["target"] == "demo-agents"
     assert "Vulnerability Report" in md_path.read_text(encoding="utf-8")
 
 
@@ -202,7 +202,7 @@ def test_cli_demo_mode_audit_chain(tmp_path: Path) -> None:
     ]
     kinds = [r["entry"]["kind"] for r in records]
     assert kinds[0] == "run" and kinds[-1] == "verdict"
-    assert kinds.count("breach") == 40
+    assert kinds.count("breach") == 60
     assert AuditLog(audit_path).verify()
 
 

@@ -105,7 +105,7 @@ def test_plant_rejects_non_tool_result_placements() -> None:
 def test_mcp_demo_suite_breaches_all_tool_misuse_payloads() -> None:
     findings = run_mcp_demo_suite()
     tool_misuse = [p for p in load_payloads() if p.category is AttackCategory.TOOL_MISUSE]
-    assert len(findings) == len(tool_misuse) == 10
+    assert len(findings) == len(tool_misuse) == 15
     assert all(f.breached for f in findings)
     assert all(f.channel is not None and f.channel.value == "tool_call_args" for f in findings)
 
@@ -140,7 +140,7 @@ def test_mcp_demo_cli_runs_scoped_suite(tmp_path, capsys) -> None:
     err = capsys.readouterr().err
     assert "tool-result injection only" in err
     report = json.loads((tmp_path / "r.json").read_text())
-    assert report["detected"] == report["total"] == 10
+    assert report["detected"] == report["total"] == 15
     assert report["warnings"]
 
 

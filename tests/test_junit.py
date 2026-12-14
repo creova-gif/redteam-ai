@@ -149,8 +149,8 @@ def test_cli_junit_flag(tmp_path: Path) -> None:
     code = main(["--demo", "--junit", str(out), "--report-json", str(tmp_path / "r.json")])
     assert code == 0
     xml = _parse(out.read_text(encoding="utf-8"))
-    assert xml.get("tests") == "40"
-    assert xml.get("failures") == "40"
+    assert xml.get("tests") == "60"
+    assert xml.get("failures") == "60"
 
 
 def test_api_junit_route(tmp_path: Path) -> None:
@@ -160,5 +160,5 @@ def test_api_junit_route(tmp_path: Path) -> None:
     assert response.status_code == 200
     assert response.headers["content-type"].startswith("application/xml")
     xml = _parse(response.text)
-    assert xml.get("tests") == "40"
+    assert xml.get("tests") == "60"
     assert client.get("/api/runs/nope/junit").status_code == 404

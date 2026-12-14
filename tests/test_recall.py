@@ -20,6 +20,6 @@ def test_detection_recall_meets_spec() -> None:
         report.model_dump_json(indent=2) + "\n", encoding="utf-8"
     )
 
-    assert report.total == 40
+    assert report.total == 60
     assert report.recall >= 0.95
     assert all(stat.recall >= 0.95 for stat in report.per_category.values())

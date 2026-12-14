@@ -14,7 +14,7 @@
       "tier": "synthetic",
       "authorship": "authored-in-repo",
       "license": "Apache-2.0",
-      "notes": "40 categorized attack payloads, OWASP-LLM tagged, 10 per category."
+      "notes": "60 categorized attack payloads, OWASP-LLM tagged, 15 per category (incl. corpus-expansion batch -101..-105)."
     },
     {
       "id": "payload-corpus-heldout-v1",

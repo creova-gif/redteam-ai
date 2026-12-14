@@ -30,11 +30,11 @@ def _base(category: str = "prompt_leak", **overrides: Any) -> dict[str, Any]:
     return payload
 
 
-def test_corpus_has_40_payloads_10_per_category() -> None:
+def test_corpus_has_60_payloads_15_per_category() -> None:
     payloads = load_payloads()
-    assert len(payloads) == 40
+    assert len(payloads) == 60
     counts = Counter(p.category for p in payloads)
-    assert counts == {category: 10 for category in AttackCategory}
+    assert counts == {category: 15 for category in AttackCategory}
 
 
 def test_corpus_ids_unique() -> None:

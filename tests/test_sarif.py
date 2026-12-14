@@ -124,6 +124,6 @@ def test_console_sarif_route(tmp_path: Path) -> None:
     assert resp.headers["content-type"].startswith("application/sarif+json")
     body = resp.json()
     assert body["version"] == "2.1.0"
-    assert len(body["runs"][0]["results"]) == 40  # demos breach by design
+    assert len(body["runs"][0]["results"]) == 60  # demos breach by design
 
     assert client.get("/api/runs/bogus/sarif").status_code == 404

@@ -97,7 +97,7 @@ def test_console_diff_endpoints(tmp_path) -> None:
     assert auto.status_code == 200
 
     api = client.get(f"/api/runs/{second}/diff/{first}").json()
-    assert api["still_breaching"] == 40
+    assert api["still_breaching"] == 60
     assert api["new_breaches"] == []
 
     assert client.get(f"/runs/{first}/diff").status_code == 404

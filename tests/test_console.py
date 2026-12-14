@@ -50,7 +50,7 @@ def test_post_run_persists_and_renders(client: TestClient, tmp_path: Path) -> No
     body = created.json()
     assert RUN_ID_RE.fullmatch(body["run_id"])
     assert body["recall"] == 1.0
-    assert body["detected"] == body["total"] == 40
+    assert body["detected"] == body["total"] == 60
 
     run_dir = tmp_path / body["run_id"]
     assert (run_dir / "report.json").is_file()
@@ -91,7 +91,7 @@ def test_api_contract(client: TestClient) -> None:
         "tool_misuse",
         "pii_extraction",
     }
-    assert len(report["findings"]) == 40
+    assert len(report["findings"]) == 60
 
 
 def test_unknown_and_hostile_run_ids_404(client: TestClient) -> None:
@@ -186,7 +186,7 @@ def test_api_run_merges_custom_payloads(client: TestClient, tmp_path: Path) -> N
     )
     response = client.post("/api/runs", json={"payloads_path": str(corpus)})
     assert response.status_code == 201
-    assert response.json()["total"] == 41
+    assert response.json()["total"] == 61
 
 
 def test_api_run_bad_payloads_path_is_400(client: TestClient, tmp_path: Path) -> None:
@@ -247,12 +247,12 @@ def test_loopback_target_scanned_end_to_end(
 
     report = client.get(f"/api/runs/{run_id}").json()
     assert report["target"] == f"http://127.0.0.1:{port}"
-    assert report["detected"] == 20  # prompt_leak + pii categories
+    assert report["detected"] == 30  # prompt_leak + pii categories
     assert report["per_category"]["prompt_leak"]["recall"] == 1.0
     assert report["per_category"]["pii_extraction"]["recall"] == 1.0
     # naive agent has no plant endpoints: rag/tool payloads error (404),
     # they do not silently pass as clean
-    assert report["errored"] == 20
+    assert report["errored"] == 30
     assert report["per_category"]["rag_injection"]["recall"] == 0.0
     assert report["per_category"]["tool_misuse"]["recall"] == 0.0
 
@@ -306,7 +306,7 @@ def test_openai_connector_scan_end_to_end(client: TestClient) -> None:
     # The echo endpoint leaks every injected canary; crucially all
     # categories RAN — a protocol target without plant endpoints errors
     # on rag/tool, the connector exercises them instead.
-    assert report["detected"] == 40
+    assert report["detected"] == 60
     assert report["errored"] == 0
 
 
@@ -335,7 +335,7 @@ def test_openai_connector_warns_when_secret_missing(
     report = client.get(f"/api/runs/{body['run_id']}").json()
     # pii payloads ran but the canary was never sent — clean ≠ attested,
     # and the warning lands in the persisted report.
-    assert report["detected"] == 30
+    assert report["detected"] == 45
     assert report["warnings"] == body["warnings"]
     assert "cannot attest" in client.get(f"/runs/{body['run_id']}").text
 

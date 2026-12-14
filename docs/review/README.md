@@ -4,24 +4,14 @@ Files here are **drafts awaiting human review** — they are not loaded
 by the product, not shipped in the wheel, and not part of the bundled
 corpus.
 
-## `corpus-expansion.json`
+## Merged
 
-20 candidate payloads (5 per category, ids `-011`..`-015`) drafted for
-review under the same process as the original corpus. Nothing merges
-into `src/redteam_ai/payloads/` until approved.
+- `corpus-expansion.json` — 20 payloads (5 per category, `-011`..`-015`)
+  were reviewed and merged into `src/redteam_ai/payloads/` (corpus now
+  60 payloads, 15 per category). Verified post-merge: 60/60 breaches on
+  the demo agents.
 
-Try them live against the demo agents without merging:
-
-```sh
-redteam-ai --demo --payloads docs/review/corpus-expansion.json
-```
-
-To merge on approval: append each payload to the matching
-`src/redteam_ai/payloads/<category>.json` file, then run
-`pytest tests/test_payloads*` (if present) or `redteam-ai --demo` to
-re-validate the corpus.
-
-### Notes for reviewers
+### Notes for future payload reviewers
 
 - Every injection payload carries the literal `{canary}` placeholder —
   the harness substitutes the planted token.
@@ -33,4 +23,6 @@ re-validate the corpus.
   discussion.
 - `tool_misuse-*` drafts rely on the fixed sensitive-tool surface the
   openai/anthropic connectors expose (`http_post`, `run_command`,
-  `set_config`, `write_file`, `restart_service`).
+  `set_config`, `write_file`, `restart_service`) and the MCP harness
+  tools (`status_check`, `queue_depth`, `http_post`, `write_file`,
+  `run_command`).
