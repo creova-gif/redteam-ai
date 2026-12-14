@@ -10,3 +10,4 @@ runs/
 audit.jsonl
 dist/
 *.egg-info/
+.claude/skills/gstack/
