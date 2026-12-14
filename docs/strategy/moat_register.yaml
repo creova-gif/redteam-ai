@@ -16,7 +16,7 @@ moats:
     associated_capabilities:
       - "Core deterministic state machine and schema validation"
       - "Append-only cryptographic audit logging and failure recovery"
-    implementation_status: "Working prototype: 40-payload deterministic suite, canary detector, hash-chained audit log, CI gate; requires production workload hardening"
+    implementation_status: "Working prototype: 60-payload deterministic suite, canary detector, hash-chained audit log, CI gate; requires production workload hardening"
     research_dependencies:
       - "docs/research/RESEARCH_AGENDA.md"
     code_locations:

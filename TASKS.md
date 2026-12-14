@@ -34,3 +34,4 @@
 - [x] JUnit XML export: `--junit` CLI flag + `/api/runs/{id}/junit` — Jenkins/GitLab test-pane interop (`src/redteam_ai/junit.py`)
 - [x] Corpus expansion: 20 payloads merged into `src/redteam_ai/payloads/` (corpus now 60, ids -101..-105; held-out range preserved) — verified 60/60 on demos
 - [x] MCP connector: malicious MCP tool-server harness (`--connector mcp`), tool-result injection over streamable-HTTP JSON-RPC, stub MCP-consuming demo agent (`src/redteam_ai/mcp.py`)
+- [ ] Held-out corpus expansion: 8-payload draft staged at `docs/review/heldout-expansion.json` (verified 8/8 vs demos, ids disjoint) — **awaiting review**
