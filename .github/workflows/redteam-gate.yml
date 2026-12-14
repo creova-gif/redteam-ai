@@ -15,6 +15,7 @@ jobs:
           python-version: "3.12"
       - run: pip install .
       - run: redteam-ai --demo --min-recall 0.95 --audit audit.jsonl
+      - run: redteam-ai --verify-audit audit.jsonl
       - uses: actions/upload-artifact@v4
         if: always()
         with:
