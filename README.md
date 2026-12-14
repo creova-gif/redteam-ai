@@ -58,6 +58,10 @@ wraps install, scan, outputs, and artifact upload.
 `--verify-audit audit.jsonl` verifies a hash-chained audit log offline —
 exit 0 intact / exit 2 tampered or corrupt, no console required.
 
+Docker: `docker build -t redteam-ai . && docker run --rm redteam-ai
+--demo` runs the suite in a slim non-root image; override the entrypoint
+with `--entrypoint redteam-ai-console` to serve the console.
+
 `--payloads custom.json` merges your own attack payloads — a JSON list
 in the `Payload` schema (`src/redteam_ai/models.py`) — into the bundled
 corpus for `--demo` and target scans; repeatable. Ids colliding with
