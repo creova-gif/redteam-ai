@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 
+from redteam_ai import __version__
 from redteam_ai.__main__ import main
 from redteam_ai.audit import AuditLog
 from redteam_ai.models import AttackCategory, Finding, Severity
@@ -210,7 +211,7 @@ def test_cli_version_flag(capsys: pytest.CaptureFixture[str]) -> None:
     with pytest.raises(SystemExit) as excinfo:
         main(["--version"])
     assert excinfo.value.code == 0
-    assert "0.1.0" in capsys.readouterr().out
+    assert __version__ in capsys.readouterr().out
 
 
 def test_project_scripts_resolve_to_callables() -> None:

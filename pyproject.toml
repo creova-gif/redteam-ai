@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "redteam-ai"
-version = "0.1.0"
+version = "0.2.0"
 description = "Continuous adversarial testing for LLM agents — planted-canary detection with verifiable audit chains"
 readme = "README.md"
 license = {text = "Apache-2.0"}
