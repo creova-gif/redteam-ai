@@ -39,7 +39,7 @@ class TriggerRequest(BaseModel):
 
     target_url: str = ""
     secrets: dict[CanaryPlacement, str] = Field(default_factory=dict)
-    connector: Literal["protocol", "openai", "anthropic"] = "protocol"
+    connector: Literal["protocol", "openai", "anthropic", "mcp"] = "protocol"
     model: str = ""
     payloads_path: str = ""
 

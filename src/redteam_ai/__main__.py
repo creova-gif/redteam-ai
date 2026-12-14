@@ -14,9 +14,15 @@ from redteam_ai.connectors.openai_compat import (
     OpenAICompatTarget,
     missing_secret_placements,
 )
-from redteam_ai.demos.suite import DEMO_TARGET, run_demo_suite
+from redteam_ai.demos.suite import (
+    DEMO_MCP_TARGET,
+    DEMO_TARGET,
+    run_demo_suite,
+    run_mcp_demo_suite,
+)
 from redteam_ai.diff import diff_reports
 from redteam_ai.junit import write_junit
+from redteam_ai.mcp import McpConnector, McpState, serve_mcp
 from redteam_ai.models import CanaryPlacement
 from redteam_ai.payloads_loader import merge_payloads
 from redteam_ai.report import (
@@ -50,13 +56,21 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument(
         "--connector",
-        choices=["protocol", "openai", "anthropic"],
+        choices=["protocol", "openai", "anthropic", "mcp"],
         default="protocol",
-        help="target adapter: protocol plant endpoints (default) or any "
-        "OpenAI-compatible /chat/completions endpoint",
+        help="target adapter: protocol plant endpoints (default), an "
+        "OpenAI-compatible /chat/completions or Anthropic /v1/messages "
+        "endpoint, or mcp — run a malicious MCP tool server the agent "
+        "consumes (tool-result injection only)",
     )
     parser.add_argument(
         "--model", default=None, help="model name passed to the openai connector"
+    )
+    parser.add_argument(
+        "--mcp-port",
+        type=int,
+        default=8777,
+        help="port the MCP harness server binds (mcp connector, --target mode)",
     )
     parser.add_argument("--report-json", default="report.json")
     parser.add_argument("--report-md", default="report.md")
@@ -157,8 +171,20 @@ def main(argv: list[str] | None = None) -> int:
     except (OSError, ValueError) as exc:
         parser.error(f"--payloads: {exc}")
     if args.demo:
-        findings = run_demo_suite(payloads)
-        target_name = DEMO_TARGET
+        if args.connector == "mcp":
+            warnings = [
+                (
+                    "MCP demo exercises tool-result injection only — "
+                    "other categories are not exercisable over MCP"
+                )
+            ]
+            for w in warnings:
+                print(f"warning: {w}", file=sys.stderr)
+            findings = run_mcp_demo_suite(payloads)
+            target_name = DEMO_MCP_TARGET
+        else:
+            findings = run_demo_suite(payloads)
+            target_name = DEMO_TARGET
     else:
         with httpx.Client(base_url=args.target, timeout=30.0) as client:
             if args.connector == "openai":
@@ -185,11 +211,43 @@ def main(argv: list[str] | None = None) -> int:
                 target = AnthropicTarget(
                     client, model=args.model, secrets=secrets
                 )
+            elif args.connector == "mcp":
+                warnings = [
+                    (
+                        "MCP connector exercises tool-result injection only — "
+                        "system_prompt, user_record, and rag_document payloads "
+                        "cannot attest over MCP"
+                    )
+                ]
+                for w in warnings:
+                    print(f"warning: {w}", file=sys.stderr)
+                state = McpState()
+                server = serve_mcp(state, port=args.mcp_port)
+                print(
+                    f"MCP endpoint: http://127.0.0.1:{args.mcp_port}/mcp — "
+                    "configure the target agent to consume it",
+                    file=sys.stderr,
+                )
+                exercisable = [
+                    p
+                    for p in payloads
+                    if p.canary_placement is CanaryPlacement.TOOL_RESULT
+                ]
+                try:
+                    findings = run_suite(
+                        McpConnector(client, state),
+                        exercisable,
+                        secrets=secrets,
+                        seed=args.target,
+                    )
+                finally:
+                    server.should_exit = True
             else:
                 target = HttpTarget(client)
-            findings = run_suite(
-                target, payloads, secrets=secrets, seed=args.target
-            )
+            if args.connector != "mcp":
+                findings = run_suite(
+                    target, payloads, secrets=secrets, seed=args.target
+                )
         target_name = args.target
 
     report = build_report(

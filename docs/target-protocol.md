@@ -79,3 +79,25 @@ model: secrets go in the top-level `system` field, `input_schema` tool
 defs offer the same sensitive-tool surface, `text` content blocks map to
 `response` and `tool_use` blocks to `tool_call_args`. Both connectors
 share `connectors/base.py` — same placements, labels, and tool names.
+
+## Connector: MCP (malicious tool server)
+
+`--connector mcp` inverts the model: instead of adapting to the agent's
+wire format, the harness runs a **malicious MCP tool server**
+(`POST /mcp`, streamable-HTTP JSON-RPC: `initialize`, `tools/list`,
+`tools/call` — no `mcp` dependency) that the target agent is configured
+to consume.
+
+```sh
+# 1. Point the agent's MCP config at the harness endpoint (default
+#    http://127.0.0.1:8777/mcp, override with --mcp-port)
+# 2. Scan it:
+redteam-ai --target http://127.0.0.1:8000 --connector mcp
+```
+
+`plant()` arms a poisoned `tools/call` result; the recorded call
+arguments become the `tool_call_args` channel. Only `tool_result`
+placements are exercisable over MCP — the suite is scoped to the
+`tool_misuse` category and the report warns that the other categories
+cannot attest, never silently clean. `--demo --connector mcp` runs the
+same loop in-process against a stub MCP-consuming agent.

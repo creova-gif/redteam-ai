@@ -33,3 +33,4 @@
 - [x] Offline audit verification: `--verify-audit FILE` exits 2 on broken chains (also hardened verify() against blank lines)
 - [x] JUnit XML export: `--junit` CLI flag + `/api/runs/{id}/junit` — Jenkins/GitLab test-pane interop (`src/redteam_ai/junit.py`)
 - [ ] Corpus expansion: 20-payload draft staged at `docs/review/corpus-expansion.json` (verified 20/20 vs demo via `--payloads`) — **awaiting review**, merge into `src/redteam_ai/payloads/` on approval
+- [x] MCP connector: malicious MCP tool-server harness (`--connector mcp`), tool-result injection over streamable-HTTP JSON-RPC, stub MCP-consuming demo agent (`src/redteam_ai/mcp.py`)

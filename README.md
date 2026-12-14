@@ -37,6 +37,10 @@ redteam-ai \
   --secret system_prompt=RTA-xxxx-... \
   --secret user_record=RTA-yyyy-...
 
+# Malicious-MCP-server scan: harness serves poisoned tools/call
+# results on :8777; point the agent's MCP config at it first
+redteam-ai --target http://127.0.0.1:8000 --connector mcp
+
 # Self-test: suite vs the bundled vulnerable demo agents, in-process
 redteam-ai --demo --min-recall 0.95
 ```

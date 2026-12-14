@@ -56,6 +56,12 @@ def run_target_suite(
                 f"no secret configured for {p.value} — category cannot attest"
                 for p in missing_secret_placements(secrets)
             ]
+        elif connector == "mcp":
+            raise TargetRejected(
+                "the mcp connector spawns the harness's own tool server "
+                "and requires the agent to be pre-configured to consume "
+                "it — run it via the CLI: --connector mcp"
+            )
         elif connector == "protocol":
             target = HttpTarget(client)
             warnings = []
