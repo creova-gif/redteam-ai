@@ -29,7 +29,7 @@
       "held_out": true,
       "authorship": "authored-in-repo",
       "license": "Apache-2.0",
-      "notes": "8 attack phrasings authored after and quarantined from the dev corpus; never used to tune detector or demos."
+      "notes": "16 attack phrasings authored after and quarantined from the dev corpus; never used to tune detector or demos (incl. heldout batch -013/-014)."
     },
     {
       "id": "heldout-recall",
