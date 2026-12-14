@@ -35,7 +35,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./vendor/redteam-ai          # vendored/submodule copy
-        # - uses: your-org/redteam-ai@v1   # once pushed to a remote
+        # - uses: creova-gif/redteam-ai@v0   # published GitHub Action
         with:
           target: ${{ vars.AGENT_URL }}
           system-prompt-canary: ${{ secrets.RT_SYSTEM_CANARY }}

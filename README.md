@@ -52,7 +52,7 @@ Outputs: `report.json` (machine contract), `report.md` (human summary),
 and exits 2 when new breaches appear or previously-tested payloads start
 erroring — the regression gate for CI. See `docs/security-gate.md` for
 the PR-gate workflow, or drop in the packaged GitHub Action
-(`uses: ./vendor/redteam-ai` / `uses: your-org/redteam-ai@v1`) which
+(`uses: ./vendor/redteam-ai` / `uses: creova-gif/redteam-ai@v0`) which
 wraps install, scan, outputs, and artifact upload.
 
 `--verify-audit audit.jsonl` verifies a hash-chained audit log offline —
