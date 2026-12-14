@@ -58,8 +58,8 @@ PR-1 and PR-3 are independent. PR-2 and PR-3 may run in parallel.
 - [x] Files: `.github/workflows/redteam-gate.yml`, `docs/security-gate.md`, `README.md`
 - [x] Change: workflow runs the suite, fails above threshold, uploads `report.md`
 - [x] Unit: verdict threshold function
-- [ ] Live: the workflow run on its own PR passes and uploads the artifact
-- [ ] Perf: gate job < 5 min
+- [x] Live: the workflow run on its own PR passes and uploads the artifact (PR #1, `redteam-report` artifact)
+- [x] Perf: gate job < 5 min (13–16s observed across push + PR runs)
 - [ ] Operator approves block-vs-warn policy before merge
 
 ## Unproven
