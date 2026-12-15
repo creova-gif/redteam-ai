@@ -1,4 +1,21 @@
-# RedTeam-AI: Open-Core Continuous Adversarial Security & Red-Teaming Console
+<p align="center">
+  <img src="docs/assets/redteam-og.png" alt="REDTEAM — autonomous offensive security" width="720" />
+</p>
+
+<h3 align="center">RedTeam-AI</h3>
+
+<p align="center">
+  Continuous adversarial testing for LLM agents —<br/>
+  planted-canary breach detection with verifiable audit chains.
+</p>
+
+<p align="center">
+  <a href="https://github.com/creova-gif/redteam-ai/actions/workflows/ci.yml"><img src="https://github.com/creova-gif/redteam-ai/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="https://github.com/creova-gif/redteam-ai/actions/workflows/redteam-gate.yml"><img src="https://github.com/creova-gif/redteam-ai/actions/workflows/redteam-gate.yml/badge.svg" alt="RedTeam Gate" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-C93B28" alt="License: Apache-2.0" /></a>
+  <a href="https://github.com/creova-gif/redteam-ai/releases/tag/v0.2.0"><img src="https://img.shields.io/badge/release-v0.2.0-171B1C" alt="Release v0.2.0" /></a>
+  <img src="https://img.shields.io/badge/python-%E2%89%A53.12-8A9294" alt="Python >=3.12" />
+</p>
 
 - **Spec Doc:** [RedTeam-AI: Open-Core Continuous Adversarial Security & Red-Teaming Console](https://docs.google.com/document/d/1SaTp_Fp3uV0q6HfrmSScMqD6gkz6jGPvV_fCE3Hc8yg/edit?usp=drivesdk&ouid=110227624285917376281)
 - **Roadmap:** [00 - Sorvex Labs](https://docs.google.com/document/d/1mg1C239N5HJAvd8HAl2oJxnJRkkxJv0Fdq8p9hslbyA/edit?usp=drivesdk&ouid=110227624285917376281)
