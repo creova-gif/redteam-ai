@@ -41,7 +41,7 @@ def test_dashboard_trend_strip(client: TestClient) -> None:
     assert response.status_code == 200
     # Two demo runs -> two bars, colored by verdict (both breach on demos).
     assert response.text.count('<div class="trend">') == 1
-    assert response.text.count('background:#f85149"') == 2
+    assert response.text.count('background:#C93B28"') == 2
 
 
 def test_post_run_persists_and_renders(client: TestClient, tmp_path: Path) -> None:

@@ -2,8 +2,10 @@
 connector mapping, demo wiring, and the hardened-agent control."""
 
 import json
+import socket
 from typing import Any
 
+import httpx
 import pytest
 from fastapi.testclient import TestClient
 
@@ -169,13 +171,14 @@ def _serve(app: Any) -> tuple[int, Any]:
 
 def test_mcp_target_mode_end_to_end(tmp_path) -> None:
     """Real uvicorn on both sides: the stub agent consumes the MCP
-    server the CLI spawns on the default port."""
-    import httpx
-
+    server the CLI spawns on a free port (no fixed-port assumption)."""
     from redteam_ai.__main__ import main
 
+    with socket.socket() as sock:
+        sock.bind(("127.0.0.1", 0))
+        mcp_port = sock.getsockname()[1]
     agent = agent_mcp.create_app(
-        httpx.Client(base_url="http://127.0.0.1:8777", timeout=10.0)
+        httpx.Client(base_url=f"http://127.0.0.1:{mcp_port}", timeout=10.0)
     )
     port, server = _serve(agent)
     try:
@@ -185,6 +188,8 @@ def test_mcp_target_mode_end_to_end(tmp_path) -> None:
                 f"http://127.0.0.1:{port}",
                 "--connector",
                 "mcp",
+                "--mcp-port",
+                str(mcp_port),
                 "--report-json",
                 str(tmp_path / "r.json"),
                 "--report-md",

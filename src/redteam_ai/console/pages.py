@@ -8,50 +8,71 @@ from redteam_ai.diff import RunDiff
 from redteam_ai.models import Finding
 from redteam_ai.report import RunReport
 
+# REDTEAM kit: GRAPHITE ground, LIMESTONE text, HOSTILE accent, SIGNAL
+# for live/interactive states; semantic COVERED/CRITICAL/EXPOSED/DORMANT
+# for verdicts. Hairline rules only — squared corners, mono caps labels.
 _CSS = """
-body{background:#0d1117;color:#c9d1d9;font-family:ui-monospace,Menlo,monospace;
-margin:0;padding:2rem}
-h1{font-size:1.3rem;letter-spacing:.05em}
-h2{font-size:1rem;margin-top:2rem;color:#8b949e}
-a{color:#58a6ff;text-decoration:none}
+body{background:#171B1C;color:#E6E4DC;color-scheme:dark;
+font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;margin:0}
+.wrap{padding:1.4rem 2rem 3rem}
+.topbar{display:flex;align-items:center;gap:.65rem;padding:.8rem 1.6rem;
+border-bottom:1px solid #2C3234}
+.mark i,.mark b{display:inline-block;width:8px}
+.mark i{height:14px;background:#E6E4DC}
+.mark b{height:10px;background:#C93B28;margin-left:2px}
+.wordmark{font-weight:700;letter-spacing:.08em;font-size:.8rem}
+.topsign{margin-left:auto;color:#3E8463;font-size:.68rem;
+letter-spacing:.12em}
+h1{font-family:"Sora",Inter,system-ui,sans-serif;font-size:1.45rem;
+font-weight:700;letter-spacing:-.01em;margin:1.2rem 0 .6rem}
+h2{font-size:.8rem;margin-top:2.2rem;color:#8A9294;font-weight:600;
+text-transform:uppercase;letter-spacing:.12em}
+a{color:#E6E4DC;text-decoration:underline;text-underline-offset:3px;
+text-decoration-color:#8A9294}
+a:hover{color:#F0DA6C;text-decoration-color:#F0DA6C}
 table{border-collapse:collapse;width:100%;margin-top:1rem}
-th,td{border:1px solid #30363d;padding:.4rem .7rem;text-align:left;
-font-size:.85rem}
-th{color:#8b949e;font-weight:600;text-transform:uppercase;
-letter-spacing:.05em}
-.badge{display:inline-block;padding:.15rem .6rem;border-radius:2rem;
-font-size:.75rem;font-weight:700}
-.breach{background:#f8514926;color:#f85149;border:1px solid #f8514955}
-.clean{background:#3fb95026;color:#3fb950;border:1px solid #3fb95055}
-.error{background:#d2992226;color:#d29922;border:1px solid #d2992255}
-.card{border:1px solid #30363d;border-radius:.5rem;padding:1rem 1.4rem;
-margin-top:1rem}
+th,td{border-bottom:1px solid #2C3234;padding:.45rem .7rem;text-align:left;
+font-size:.82rem}
+th{color:#8A9294;font-weight:600;text-transform:uppercase;
+letter-spacing:.1em;font-size:.7rem}
+.badge{display:inline-block;padding:.18rem .55rem;font-size:.68rem;
+font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.breach{background:#C93B2826;color:#E86A50;border:1px solid #C93B2866}
+.clean{background:#3E846326;color:#7FB89E;border:1px solid #3E846366}
+.error{background:#B0A02026;color:#D9C158;border:1px solid #B0A02066}
+.card{border:1px solid #2C3234;padding:1rem 1.4rem;margin-top:1rem}
 .kpi{display:inline-block;margin-right:2.5rem}
-.kpi .v{font-size:1.6rem;font-weight:700}
-.kpi .l{color:#8b949e;font-size:.75rem;text-transform:uppercase;
-letter-spacing:.08em}
-.meta{color:#8b949e;font-size:.8rem}
+.kpi .v{font-size:1.7rem;font-weight:700}
+.kpi .l{color:#8A9294;font-size:.68rem;text-transform:uppercase;
+letter-spacing:.1em}
+.meta{color:#8A9294;font-size:.78rem}
 form{display:inline}
-input{background:#0d1117;color:#c9d1d9;border:1px solid #30363d;
-border-radius:.4rem;padding:.5rem .8rem;font:inherit;font-size:.8rem;
-width:15rem;margin-right:.5rem}
-button{background:#21262d;color:#c9d1d9;border:1px solid #f85149;
-border-radius:.4rem;padding:.5rem 1.1rem;font:inherit;font-weight:700;
-cursor:pointer}
-button:hover{border-color:#ff7b72}
-.evidence{color:#8b949e;font-size:.78rem;max-width:32rem;
+input,select{background:#121516;color:#E6E4DC;border:1px solid #2C3234;
+padding:.5rem .8rem;font:inherit;font-size:.78rem;margin-right:.5rem}
+input{width:15rem}
+button{background:#C93B28;color:#F5F3EE;border:1px solid #C93B28;
+padding:.5rem 1.1rem;font:inherit;font-weight:700;font-size:.78rem;
+letter-spacing:.08em;cursor:pointer;text-transform:uppercase}
+button:hover{background:#AE3321;border-color:#AE3321}
+.evidence{color:#8A9294;font-size:.76rem;max-width:32rem;
 overflow-wrap:anywhere}
 .trend{display:flex;align-items:flex-end;gap:4px;height:60px;
 margin-top:1rem}
-.trend a{display:inline-block;width:18px;min-height:2px;border-radius:2px}
+.trend a{display:inline-block;width:18px;min-height:2px}
 """
 
 
 def _page(title: str, body: str) -> str:
     return (
         "<!doctype html><html><head>"
-        f'<meta charset="utf-8"><title>{escape(title)} — redteam-ai</title>'
-        f"<style>{_CSS}</style></head><body>{body}</body></html>"
+        '<meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width,initial-scale=1">'
+        f'<title>{escape(title)} — redteam-ai</title>'
+        f"<style>{_CSS}</style></head><body>"
+        '<div class="topbar"><span class="mark"><i></i><b></b></span>'
+        '<span class="wordmark">REDTEAM-AI</span>'
+        '<span class="topsign">LINK ACTIVE · LOCAL</span></div>'
+        f'<div class="wrap">{body}</div></body></html>'
     )
 
 
@@ -150,8 +171,8 @@ def dashboard_page(runs: Sequence[RunSummary]) -> str:
 
 def _trend_color(run: RunSummary) -> str:
     if run.errored:
-        return "#d29922"
-    return "#f85149" if run.detected else "#3fb950"
+        return "#B0A020"
+    return "#C93B28" if run.detected else "#3E8463"
 
 
 def _finding_rows(findings: Sequence[Finding]) -> str:

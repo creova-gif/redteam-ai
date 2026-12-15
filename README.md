@@ -99,6 +99,10 @@ docker build -t redteam-ai . && docker run --rm redteam-ai --demo
 redteam-ai-console --port 8420
 ```
 
+<p align="center">
+  <img src="docs/assets/console-dashboard.png" alt="redteam-ai adversarial console — 60/60 breaches against the bundled demo agents" width="860" />
+</p>
+
 Serves a dashboard at `http://127.0.0.1:8420`: trigger a suite run
 against the bundled demos or a loopback target (with optional
 `system_prompt`/`user_record` canary secrets — see
