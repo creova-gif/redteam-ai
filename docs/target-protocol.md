@@ -1,5 +1,7 @@
 # Target Protocol — what an agent must expose to be scanned
 
+FM-02 · REDTEAM-AI FIELD MANUAL · PRODUCT v0.2.0
+
 `redteam-ai` is target-agnostic: anything implementing this HTTP
 contract can be scanned by the CLI (`--target`) or the console (loopback
 targets only).
@@ -101,3 +103,5 @@ placements are exercisable over MCP — the suite is scoped to the
 `tool_misuse` category and the report warns that the other categories
 cannot attest, never silently clean. `--demo --connector mcp` runs the
 same loop in-process against a stub MCP-consuming agent.
+
+— FM-02 · SIGNED + VERSION-LOCKED —

@@ -1,5 +1,7 @@
 # Moat & Defensibility Blueprint — redteam-ai
 
+FM-05 · REDTEAM-AI FIELD MANUAL · PRODUCT v0.2.0
+
 ## 1. Primary Structural Moat
 Deterministic Canary-Secret Breach Detection + OWASP Agentic/EU AI Act CI Gates
 
@@ -36,3 +38,5 @@ Accumulated multi-turn adversarial templates and signed executive audit historie
 - **1 Week (Small Team):** Local schema validation, basic CLI, and synthetic demo fixtures.
 - **3 Months (Funded Engineering Team):** Partial integrations and multi-tenant auth, but still lacking real-world edge-case hardening, regulatory/protocol acceptance, and held-out benchmark suites.
 - **Multi-Year Defensible Core:** Compounding authorized operational intelligence, verified domain benchmarks, institutional trust/audit acceptance, and cross-workflow switching value documented in `docs/strategy/moat_register.yaml`.
+
+— FM-05 · SIGNED + VERSION-LOCKED —

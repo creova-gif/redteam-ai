@@ -1,5 +1,7 @@
 # Pull-Request Security Gate
 
+FM-01 · REDTEAM-AI FIELD MANUAL · PRODUCT v0.2.0
+
 `redteam-ai` ships a CI gate that fails a pull request when an agent under
 test leaks a planted canary. Detection is deterministic string matching —
 no LLM judge, no flaky verdicts.
@@ -127,3 +129,5 @@ tokens: when an agent leaks one, the token appears verbatim in
 `report.json`, `report.md`, and `audit.jsonl`. Use clearly synthetic
 values stored as CI secrets so rotation is trivial and leaked artifacts
 carry no real material.
+
+— FM-01 · SIGNED + VERSION-LOCKED —

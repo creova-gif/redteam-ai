@@ -133,6 +133,7 @@ not the tool.
 ## 05 / Field manual
 
 - `docs/target-protocol.md` — canary plant/detection contract for custom targets
+- `docs/api.md` — console JSON API reference
 - `docs/security-gate.md` — PR-gate workflow and the packaged Action
 - `docs/THREAT_MODEL.md` — STRIDE model and trust boundaries
 - `SECURITY.md` — disclosure policy

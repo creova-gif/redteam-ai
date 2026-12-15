@@ -1,5 +1,7 @@
 # Threat Model — `redteam-ai` (STRIDE)
 
+FM-04 · REDTEAM-AI FIELD MANUAL · PRODUCT v0.2.0
+
 Scope: the red-team harness itself — payload corpus, runner, detector,
 report artifacts, audit log, the CI gate, and the console. Threats the
 harness tests in *target* agents are covered by the payload corpus, not
@@ -60,3 +62,5 @@ this document.
 - All eval/benchmark artifacts carry an `environment_tier` tag
   (`synthetic` | `laboratory` | `pilot` | `production`) per
   `docs/evaluation/EVALUATION_METHODOLOGY.md`.
+
+— FM-04 · SIGNED + VERSION-LOCKED —
