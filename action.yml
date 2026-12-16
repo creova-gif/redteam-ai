@@ -123,7 +123,7 @@ runs:
           python -c 'import json, os; r = json.load(open("report.json")); open(os.environ["GITHUB_OUTPUT"], "a").write("".join(f"{k}={r[k]}\n" for k in ("total", "detected", "errored", "recall")))'
         fi
 
-    - uses: actions/upload-artifact@v4
+    - uses: actions/upload-artifact@v7
       if: always()
       with:
         name: redteam-report
