@@ -110,3 +110,41 @@ def test_dashboard_diff_links(tmp_path) -> None:
     first = client.post("/api/runs").json()["run_id"]
     second = client.post("/api/runs").json()["run_id"]
     assert f"/runs/{second}/diff/{first}" in client.get("/").text
+
+
+def _report_with_corpus(sha: str) -> "object":
+    return build_report(
+        [_finding("prompt_leak-001", breached=True)],
+        target="t",
+        version="0",
+        tier="synthetic",
+        corpus_sha256=sha,
+    )
+
+
+def test_corpus_mismatch_flagged() -> None:
+    diff = diff_reports(_report_with_corpus("aaa"), _report_with_corpus("bbb"))
+    assert diff.corpus_mismatch is True
+
+
+def test_corpus_mismatch_not_flagged() -> None:
+    same = diff_reports(_report_with_corpus("aaa"), _report_with_corpus("aaa"))
+    assert same.corpus_mismatch is False
+    # An unstamped report cannot prove a mismatch — honest False.
+    legacy = diff_reports(
+        _report(_finding("prompt_leak-001", breached=True)),
+        _report_with_corpus("aaa"),
+    )
+    assert legacy.corpus_mismatch is False
+
+
+def test_console_diff_warns_on_corpus_mismatch(tmp_path) -> None:
+    from redteam_ai.console.store import RunStore
+
+    store = RunStore(tmp_path)
+    base_id = store.save(_report_with_corpus("aaa"), verdict=0)
+    head_id = store.save(_report_with_corpus("bbb"), verdict=0)
+    client = TestClient(create_console(tmp_path))
+    page = client.get(f"/runs/{head_id}/diff/{base_id}")
+    assert page.status_code == 200
+    assert "corpora differ" in page.text

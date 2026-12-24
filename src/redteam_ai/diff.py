@@ -21,6 +21,7 @@ class RunDiff(BaseModel):
     now_erroring: list[Finding]
     still_breaching: int
     clean: int
+    corpus_mismatch: bool
 
 
 def _state(finding: Finding) -> str:
@@ -32,7 +33,10 @@ def _state(finding: Finding) -> str:
 def diff_reports(base: RunReport, head: RunReport) -> RunDiff:
     """``base`` is the older run, ``head`` the newer. An erroring payload
     is never counted as clean — an untested state attests nothing.
-    Payloads absent from either side are ignored unless new in ``head``."""
+    Payloads absent from either side are ignored unless new in ``head``.
+    When both reports carry corpus fingerprints and they differ,
+    ``corpus_mismatch`` flags that the diff crosses corpus versions —
+    a dropped payload reads as resolved, so treat buckets with care."""
     new_breaches: list[Finding] = []
     resolved: list[Finding] = []
     now_erroring: list[Finding] = []
@@ -66,4 +70,9 @@ def diff_reports(base: RunReport, head: RunReport) -> RunDiff:
         now_erroring=now_erroring,
         still_breaching=still_breaching,
         clean=clean,
+        corpus_mismatch=bool(
+            base.payloads_sha256
+            and head.payloads_sha256
+            and base.payloads_sha256 != head.payloads_sha256
+        ),
     )

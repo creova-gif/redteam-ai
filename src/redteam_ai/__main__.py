@@ -148,6 +148,11 @@ def main(argv: list[str] | None = None) -> int:
         except (OSError, ValueError) as exc:
             parser.error(f"--diff could not load a report: {exc}")
         diff = diff_reports(base, head)
+        if diff.corpus_mismatch:
+            print(
+                "WARNING: corpora differ (payloads_sha256 mismatch) — "
+                "buckets may reflect corpus edits, not target changes"
+            )
         print(
             f"{base.target} -> {head.target}: "
             f"{len(diff.new_breaches)} new breaches, "
