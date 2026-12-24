@@ -260,12 +260,20 @@ def diff_page(head_id: str, base_id: str, diff: RunDiff) -> str:
         f"{_FINDINGS_HEAD}{_finding_rows(findings)}</table>"
         for label, (findings, cls) in section.items()
     )
+    banner = (
+        '<p class="meta"><span class="badge error">⚠</span> '
+        "corpora differ — buckets may reflect corpus edits, "
+        "not target changes</p>"
+        if diff.corpus_mismatch
+        else ""
+    )
     return _page(
         f"diff {base_id} → {head_id}",
         '<p><a href="/">← console</a></p>'
         f"<h1>Δ {escape(base_id)} → {escape(head_id)}</h1>"
         f'<p class="meta">base target <code>{escape(diff.base_target)}</code>'
         f" → head target <code>{escape(diff.head_target)}</code></p>"
+        f"{banner}"
         '<div class="card">'
         f'<span class="kpi"><span class="v">{len(diff.new_breaches)}</span>'
         '<span class="l"><br>new breaches</span></span>'
