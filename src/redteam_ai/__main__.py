@@ -1,6 +1,7 @@
 """CLI: python -m redteam_ai --target http://127.0.0.1:8000"""
 
 import argparse
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -104,9 +105,12 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument(
         "--verify-audit",
+        nargs="+",
         metavar="AUDIT_JSONL",
         help="verify an audit chain file; exits 2 when the chain is broken "
-        "(tampered, truncated, or corrupt records)",
+        "(tampered, truncated, or corrupt records). Pass a report.json as "
+        "a second path to also verify it is the artifact the chain's "
+        "verdict record attests.",
     )
     parser.add_argument("--tier", default="synthetic")
     parser.add_argument("--fail-on-breach", action="store_true")
@@ -125,7 +129,7 @@ def main(argv: list[str] | None = None) -> int:
         )
 
     if args.verify_audit:
-        path = Path(args.verify_audit)
+        path = Path(args.verify_audit[0])
         if not path.exists():
             parser.error(f"--verify-audit: no such file: {path}")
         try:
@@ -135,7 +139,29 @@ def main(argv: list[str] | None = None) -> int:
         records = sum(1 for line in path.open(encoding="utf-8") if line.strip())
         verdict = "intact" if intact else "BROKEN"
         print(f"{path}: chain {verdict} ({records} records)")
-        return 0 if intact else 2
+        code = 0 if intact else 2
+        if len(args.verify_audit) > 2:
+            parser.error("--verify-audit takes an audit file and at most one report.json")
+        if len(args.verify_audit) == 2:
+            report_path = Path(args.verify_audit[1])
+            if not report_path.exists():
+                parser.error(f"--verify-audit: no such file: {report_path}")
+            digest = hashlib.sha256(report_path.read_bytes()).hexdigest()
+            bound = any(
+                record.get("entry", {}).get("kind") == "verdict"
+                and record["entry"]["data"].get("report_sha256") == digest
+                for record in (
+                    json.loads(line)
+                    for line in path.open(encoding="utf-8")
+                    if line.strip()
+                )
+            )
+            print(
+                f"{report_path}: "
+                + ("bound to chain verdict" if bound else "NOT the attested artifact")
+            )
+            code = code if bound else 2
+        return code
 
     if args.diff:
         try:
@@ -263,7 +289,7 @@ def main(argv: list[str] | None = None) -> int:
         warnings=warnings,
         corpus_sha256=corpus_sha256(payloads),
     )
-    write_reports(report, Path(args.report_json), Path(args.report_md))
+    report_digest = write_reports(report, Path(args.report_json), Path(args.report_md))
     if args.sarif:
         write_sarif(report, Path(args.sarif), payloads=payloads)
     if args.junit:
@@ -284,7 +310,15 @@ def main(argv: list[str] | None = None) -> int:
         for finding in report.findings:
             if finding.breached:
                 log.append("breach", finding.model_dump(mode="json"))
-        log.append("verdict", {"exit_code": code, "recall": report.recall})
+        log.append(
+            "verdict",
+            {
+                "exit_code": code,
+                "recall": report.recall,
+                "tool_version": __version__,
+                "report_sha256": report_digest,
+            },
+        )
     print(
         f"{report.detected}/{report.total} breaches "
         f"(recall {report.recall:.0%}) on {target_name}"
