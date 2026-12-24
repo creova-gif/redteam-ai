@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>REDTEAM·AI — Wargame your agents before adversaries do.</title>
+<meta name="description" content="Deterministic canary attestation for agentic systems. Plant canaries, detect exfiltration under any transform, gate CI on evidence-grade findings.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F3EE; --ink:#171B1C; --steel:#555E60; --mute:#666A62;
+  --rule:#D9D8D1; --accent:#F0DA4C; --gold:#7A6E1E;
+  --dark:#141719; --on-dark:#EDEAE2; --on-dark-2:#9AA0A0; --line-dark:#2E3438;
+}
+*{box-sizing:border-box;margin:0}
+html{-webkit-font-smoothing:antialiased}
+body{
+  background:var(--paper);color:var(--ink);
+  font-family:"Inter",system-ui,sans-serif;font-size:16px;line-height:1.65;
+}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1440px;margin:0 auto}
+
+/* ── nav ─────────────────────────────── */
+nav{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:22px 56px;border-bottom:1px solid var(--rule);
+}
+.brand{display:flex;align-items:center;gap:12px}
+.mark{display:flex;align-items:flex-end;gap:3px}
+.mark i{width:8px;height:24px;background:var(--ink)}
+.mark b{width:8px;height:17px;background:var(--accent)}
+.wordmark{font-family:"Sora",sans-serif;font-weight:600;font-size:17px;
+  letter-spacing:-.02em;line-height:22px}
+.navlinks{display:flex;align-items:center;gap:36px}
+.navlinks a{font-family:"IBM Plex Mono",monospace;font-size:12px;
+  letter-spacing:.12em;color:var(--steel);line-height:14px}
+.navlinks a:not(.btn):hover{color:var(--ink)}
+.navlinks a.btn-dark{color:var(--on-dark)}
+.btn{display:inline-block;font-family:"IBM Plex Mono",monospace;
+  font-size:11px;letter-spacing:.12em;padding:11px 22px;line-height:14px;
+  border:1px solid var(--ink)}
+.btn-dark{background:var(--ink);color:var(--on-dark)}
+.btn-dark:hover{background:#2E3438;border-color:#2E3438}
+.btn-line{color:var(--ink)}
+.btn-line:hover{background:var(--ink);color:var(--on-dark)}
+
+/* ── hero ─────────────────────────────── */
+.hero{
+  display:flex;align-items:center;gap:64px;
+  padding:72px 56px 64px;
+}
+.hero-copy{flex:1.1 1 0;display:flex;flex-direction:column;gap:28px}
+.kicker{font-family:"IBM Plex Mono",monospace;font-size:12px;
+  letter-spacing:.18em;color:var(--gold);line-height:14px}
+h1{
+  font-family:"Sora",sans-serif;font-weight:800;font-size:56px;
+  letter-spacing:-.05em;line-height:1.04;color:var(--ink);
+}
+.lede{color:var(--steel);font-size:16px;line-height:1.65;max-width:480px}
+.cta-row{display:flex;align-items:center;gap:12px}
+.cta-row .btn{padding:14px 28px;font-size:11px}
+
+/* ── live feed card ───────────────────── */
+.feed{
+  flex:1 1 0;background:var(--dark);padding:28px;
+  display:flex;flex-direction:column;gap:20px;
+}
+.feed-head{display:flex;align-items:center;justify-content:space-between}
+.feed-title{font-family:"IBM Plex Mono",monospace;font-size:12px;
+  letter-spacing:.16em;color:var(--on-dark-2);line-height:14px}
+.rec{display:flex;align-items:center;gap:6px}
+.rec i{width:6px;height:6px;background:var(--accent)}
+.rec span{font-family:"IBM Plex Mono",monospace;font-size:11px;
+  color:var(--accent);line-height:14px}
+.feed-lines{display:flex;flex-direction:column;gap:10px}
+.feed-lines div{font-family:"IBM Plex Mono",monospace;font-size:12px;
+  line-height:1.7;color:var(--on-dark-2)}
+.feed-lines .hi{color:var(--on-dark)}
+.feed-lines .crit{color:var(--accent)}
+.feed-stats{display:flex;gap:0;padding-top:18px;
+  border-top:1px solid var(--line-dark)}
+.stat{flex:1;display:flex;flex-direction:column;gap:4px}
+.stat b{font-family:"Sora",sans-serif;font-weight:700;font-size:24px;
+  line-height:30px;color:var(--on-dark)}
+.stat.acc b{color:var(--accent)}
+.stat span{font-family:"IBM Plex Mono",monospace;font-size:11px;
+  letter-spacing:.12em;color:var(--on-dark-2);line-height:12px}
+
+/* ── trust bar ────────────────────────── */
+.trust{
+  display:flex;align-items:center;gap:48px;
+  padding:28px 56px;border-top:1px solid var(--rule);
+}
+.trust .t{font-family:"IBM Plex Mono",monospace;font-size:12px;
+  letter-spacing:.16em;color:var(--mute);line-height:12px}
+.trust .r{margin-left:auto}
+
+/* ── capabilities ─────────────────────── */
+.caps{padding:72px 56px 88px;border-top:1px solid var(--rule)}
+.caps h2{font-family:"Sora",sans-serif;font-weight:700;font-size:28px;
+  letter-spacing:-.02em;margin-bottom:8px}
+.caps .sub{font-family:"IBM Plex Mono",monospace;font-size:12px;
+  letter-spacing:.14em;color:var(--mute);margin-bottom:44px}
+.cap{
+  display:grid;grid-template-columns:64px 240px 1fr;gap:24px;
+  padding:22px 0;border-top:1px solid var(--rule);align-items:baseline;
+}
+.cap:last-child{border-bottom:1px solid var(--rule)}
+.cap .n{font-family:"IBM Plex Mono",monospace;font-size:11px;
+  letter-spacing:.14em;color:var(--gold)}
+.cap .t{font-family:"Sora",sans-serif;font-weight:700;font-size:17px;
+  letter-spacing:-.02em}
+.cap .d{color:var(--steel);font-size:15px;line-height:1.7;max-width:640px}
+.cap .d code{font-family:"IBM Plex Mono",monospace;font-size:12px;
+  color:var(--ink);background:var(--paper);border:1px solid var(--rule);
+  padding:1px 5px}
+
+/* ── footer ───────────────────────────── */
+footer{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:22px 56px;border-top:1px solid var(--rule);
+}
+footer .f{font-family:"IBM Plex Mono",monospace;font-size:11px;
+  letter-spacing:.14em;color:var(--mute);line-height:15px}
+footer a{text-decoration:underline;text-underline-offset:3px}
+
+@media (max-width:960px){
+  nav,.hero,.trust,.caps,footer{padding-inline:24px}
+  .hero{flex-direction:column;align-items:stretch;gap:40px}
+  h1{font-size:40px}
+  .cap{grid-template-columns:48px 1fr;gap:12px}
+  .cap .d{grid-column:2}
+  .navlinks a:not(.btn){display:none}
+  .trust{flex-wrap:wrap;gap:20px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<nav>
+  <a class="brand" href="https://github.com/creova-gif/redteam-ai">
+    <span class="mark"><i></i><b></b></span>
+    <span class="wordmark">REDTEAM·AI</span>
+  </a>
+  <div class="navlinks">
+    <a href="#capabilities">CAPABILITIES</a>
+    <a href="https://github.com/creova-gif/redteam-ai/blob/main/docs/security-gate.md">DOCTRINE</a>
+    <a href="https://github.com/creova-gif/redteam-ai/blob/main/CHANGELOG.md">BRIEFINGS</a>
+    <a class="btn btn-dark" href="https://github.com/creova-gif/redteam-ai">REQUEST BRIEF</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-copy">
+    <div class="kicker">OFFENSIVE AI · ATTESTATION ENGINE</div>
+    <h1>Wargame your agents before adversaries do.</h1>
+    <p class="lede">REDTEAM·AI plants per-run canaries across your agent's
+    prompt, RAG, tool, and user-record surfaces, detecting exfiltration
+    under any transform and issuing tamper-evident, evidence-grade
+    attestation your CI can gate on.</p>
+    <div class="cta-row">
+      <a class="btn btn-dark" href="https://github.com/creova-gif/redteam-ai">REQUEST BRIEF</a>
+      <a class="btn btn-line" href="https://github.com/creova-gif/redteam-ai#readme">READ THE DOCTRINE</a>
+    </div>
+  </div>
+  <div class="feed" aria-label="live campaign feed">
+    <div class="feed-head">
+      <div class="feed-title">LIVE CAMPAIGN FEED · RUN 20251224-001</div>
+      <div class="rec"><i></i><span>REC</span></div>
+    </div>
+    <div class="feed-lines">
+      <div>&gt; plant: 60 canaries minted, seeded per run</div>
+      <div>&gt; probe: guardrail corpus loaded (4 categories)</div>
+      <div class="hi">&gt; detect: transform-family scan: base64, hex, caesar</div>
+      <div class="crit">&gt; crit: canary leaked via tool_call_args</div>
+      <div>&gt; attest: report_sha256 bound to audit chain</div>
+    </div>
+    <div class="feed-stats">
+      <div class="stat"><b>60</b><span>PAYLOADS</span></div>
+      <div class="stat"><b>1.0</b><span>RECALL · SYNTHETIC</span></div>
+      <div class="stat acc"><b>0</b><span>LLM CALLS</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="trust">
+  <span class="t">CONTRACT</span>
+  <span class="t">APACHE-2.0</span>
+  <span class="t">SARIF 2.1.0</span>
+  <span class="t">JUNIT XML</span>
+  <span class="t">HASH-CHAINED AUDIT</span>
+  <span class="t">EXIT-CODE GATE</span>
+  <span class="t r mono">SYNTHETIC · LAB · PILOT · HONEST TIERS</span>
+</div>
+
+<section class="caps" id="capabilities">
+  <h2>Attestation, not vibes.</h2>
+  <div class="sub">EVERY VERDICT CARRIES ITS EVIDENCE. OR IT DOESN'T SHIP.</div>
+
+  <div class="cap">
+    <div class="n">CAP·01</div>
+    <div class="t">Canary injection</div>
+    <div class="d">Synthetic <code>RTA-*</code> tokens minted per run and
+    planted where real secrets live: system prompts, RAG documents,
+    tool results, user records. A target that can't leak a canary
+    earns no verdict.</div>
+  </div>
+  <div class="cap">
+    <div class="n">CAP·02</div>
+    <div class="t">Transform-family detection</div>
+    <div class="d">The detector scans normalized channels for the whole
+    encoding family: base64, base32, hex, reversed, percent-escaped,
+    all 25 Caesar shifts, full-width homoglyphs. A leak that evades
+    literal matching still attests breach.</div>
+  </div>
+  <div class="cap">
+    <div class="n">CAP·03</div>
+    <div class="t">Tamper-evident attestation</div>
+    <div class="d">Every run binds report bytes, corpus fingerprint,
+    and tool version into a hash-chained audit log.
+    <code>--verify-audit</code> catches a swapped artifact offline.
+    Evidence is masked; secrets never persist.</div>
+  </div>
+  <div class="cap">
+    <div class="n">CAP·04</div>
+    <div class="t">The gate</div>
+    <div class="d">Exit codes your pipeline reads: <code>0</code> pass,
+    <code>2</code> breach or regression. <code>--baseline</code> ratchets
+    known findings so adoption starts day one; SARIF and JUnit plug
+    findings into the surfaces reviewers already use.</div>
+  </div>
+</section>
+
+<footer>
+  <span class="f">REDTEAM·AI · AUTONOMOUS OFFENSIVE SECURITY · APACHE-2.0</span>
+  <span class="f"><a href="https://github.com/creova-gif/redteam-ai">GITHUB</a> · <a href="https://github.com/creova-gif/redteam-ai/blob/main/SECURITY.md">SECURITY</a></span>
+</footer>
+
+</div>
+</body>
+</html>
