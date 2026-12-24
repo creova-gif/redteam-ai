@@ -282,3 +282,24 @@ def test_cli_verify_audit_corrupt_and_missing(tmp_path: Path) -> None:
     with pytest.raises(SystemExit) as excinfo:
         main(["--verify-audit", str(tmp_path / "missing.jsonl")])
     assert excinfo.value.code == 2
+
+
+def test_verify_audit_binds_report(tmp_path: Path) -> None:
+    audit = tmp_path / "audit.jsonl"
+    report_json = tmp_path / "report.json"
+    code = main(
+        [
+            "--demo",
+            "--report-json",
+            str(report_json),
+            "--report-md",
+            str(tmp_path / "report.md"),
+            "--audit",
+            str(audit),
+        ]
+    )
+    assert code == 0
+    assert main(["--verify-audit", str(audit), str(report_json)]) == 0
+    # A swapped artifact is not the one the chain attested.
+    report_json.write_text(report_json.read_text() + " ", encoding="utf-8")
+    assert main(["--verify-audit", str(audit), str(report_json)]) == 2

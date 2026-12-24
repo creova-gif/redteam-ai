@@ -1,5 +1,6 @@
 """Vulnerability report generation: machine JSON contract + human Markdown."""
 
+import hashlib
 from collections import Counter
 from collections.abc import Sequence
 from datetime import UTC, datetime
@@ -116,9 +117,13 @@ def report_markdown(report: RunReport) -> str:
     return "\n".join(lines) + "\n"
 
 
-def write_reports(report: RunReport, json_path: Path, md_path: Path) -> None:
-    json_path.write_text(report.model_dump_json(indent=2) + "\n", encoding="utf-8")
+def write_reports(report: RunReport, json_path: Path, md_path: Path) -> str:
+    """Write report.json + report.md; return the sha256 of the exact JSON
+    bytes written so callers can bind the artifact to an audit record."""
+    text = report.model_dump_json(indent=2) + "\n"
+    json_path.write_text(text, encoding="utf-8")
     md_path.write_text(report_markdown(report), encoding="utf-8")
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
 def gate_verdict(

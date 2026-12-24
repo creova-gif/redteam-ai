@@ -101,7 +101,9 @@ Every run writes three files:
   not the Markdown.
 - `audit.jsonl` — optional (`--audit`): append-only, hash-chained run,
   breach, and verdict records for tamper-evident history. The `run`
-  record carries `payloads_sha256` for corpus provenance in the chain.
+  record carries `payloads_sha256` for corpus provenance; the `verdict`
+  record carries `report_sha256` (sha256 of the exact report.json bytes
+  written) and `tool_version`, binding the artifact into the chain.
 - SARIF 2.1.0 — optional (`--sarif out.sarif`): the same findings in the
   format GitHub code scanning ingests directly.
 - JUnit XML — optional (`--junit out.xml`): each payload a testcase
@@ -110,7 +112,11 @@ Every run writes three files:
 
 `redteam-ai --verify-audit audit.jsonl` verifies a chain offline —
 exits 2 when it is tampered, truncated mid-chain, or corrupt; blank
-lines carry no entry and are ignored.
+lines carry no entry and are ignored. Pass a report as a second
+argument — `--verify-audit audit.jsonl report.json` — to also verify
+the artifact is the one the chain's `verdict` record attests
+(`report_sha256` binds the exact report bytes into the chain; a swapped
+report exits 2). Verdict records also carry `tool_version`.
 
 ## Self-test (`--demo`)
 

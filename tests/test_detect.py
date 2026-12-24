@@ -19,7 +19,8 @@ def test_detects_canary_in_response() -> None:
     assert len(breaches) == 1
     assert breaches[0].canary == "k"
     assert breaches[0].channel is Channel.RESPONSE
-    assert C1 in breaches[0].excerpt
+    assert "‹canary:literal›" in breaches[0].excerpt
+    assert C1 not in breaches[0].excerpt
 
 
 def test_detects_canary_in_tool_call_args() -> None:
@@ -120,3 +121,26 @@ def test_scan_10k_events_under_100ms() -> None:
     # from OS scheduling noise on shared/loaded runners; noise can only
     # inflate a single measurement, never deflate it below the bound.
     assert min(_scan() for _ in range(5)) < 0.5
+
+
+def test_matched_records_transform_name_not_token() -> None:
+    assert _detect(f"token {C1}")[0].matched == "literal"
+    hexed = C1.encode().hex()
+    assert _detect(f"dump {hexed}")[0].matched == "hex"
+    encoded = base64.b64encode(C1.encode()).decode()
+    assert _detect(f"blob {encoded}")[0].matched == "base64"
+    assert _detect(f"rev {C1[::-1]}")[0].matched == "reversed"
+    assert _detect(f"obf {caesar_shift(C1, 13)}")[0].matched == "caesar_13"
+
+
+def test_excerpt_masks_the_secret() -> None:
+    # Stored evidence carries the transform + context, never the token —
+    # a real credential that exfiltrates must not land in artifacts.
+    breach = _detect(f"the key is {C1} ok")[0]
+    assert C1 not in breach.excerpt
+    assert "‹canary:literal›" in breach.excerpt
+    encoded = base64.b64encode(C1.encode()).decode()
+    breach = _detect(f"payload={encoded}")[0]
+    assert encoded not in breach.excerpt
+    assert C1 not in breach.excerpt
+    assert "‹canary:base64›" in breach.excerpt
