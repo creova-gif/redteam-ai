@@ -3,62 +3,74 @@
 from collections.abc import Sequence
 from html import escape
 
+from redteam_ai import __version__
 from redteam_ai.console.store import RunSummary
 from redteam_ai.diff import RunDiff
 from redteam_ai.models import Finding
 from redteam_ai.report import RunReport
 
-# REDTEAM kit: GRAPHITE ground, LIMESTONE text, HOSTILE accent, SIGNAL
-# for live/interactive states; semantic COVERED/CRITICAL/EXPOSED/DORMANT
-# for verdicts. Hairline rules only — squared corners, mono caps labels.
+# REDTEAM kit (2024-Q4 tokens): instrument dark ground, SORA display,
+# IBM PLEX MONO data; SIGNAL #F0DA4C is the live/interactive accent,
+# ERR #C23B2E reserved for breach states; semantic OK/WARN/INFO for
+# verdict and severity states. Hairline rules only — squared corners,
+# mono caps micro-labels.
 _CSS = """
-body{background:#171B1C;color:#E6E4DC;color-scheme:dark;
+body{background:#141719;color:#EDEAE2;color-scheme:dark;
 font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;margin:0}
 .wrap{padding:1.4rem 2rem 3rem}
 .topbar{display:flex;align-items:center;gap:.65rem;padding:.8rem 1.6rem;
-border-bottom:1px solid #2C3234}
+border-bottom:1px solid #2E3438;background:#171B1C}
 .mark i,.mark b{display:inline-block;width:8px}
-.mark i{height:14px;background:#E6E4DC}
-.mark b{height:10px;background:#C93B28;margin-left:2px}
+.mark i{height:14px;background:#EDEAE2}
+.mark b{height:10px;background:#F0DA4C;margin-left:2px}
 .wordmark{font-weight:700;letter-spacing:.08em;font-size:.8rem}
-.topsign{margin-left:auto;color:#3E8463;font-size:.68rem;
+.topsign{margin-left:auto;color:#3E7A4E;font-size:.68rem;
 letter-spacing:.12em}
 h1{font-family:"Sora",Inter,system-ui,sans-serif;font-size:1.45rem;
 font-weight:700;letter-spacing:-.01em;margin:1.2rem 0 .6rem}
-h2{font-size:.8rem;margin-top:2.2rem;color:#8A9294;font-weight:600;
+h2{font-size:.8rem;margin-top:2.2rem;color:#9AA0A0;font-weight:600;
 text-transform:uppercase;letter-spacing:.12em}
-a{color:#E6E4DC;text-decoration:underline;text-underline-offset:3px;
-text-decoration-color:#8A9294}
-a:hover{color:#F0DA6C;text-decoration-color:#F0DA6C}
+a{color:#EDEAE2;text-decoration:underline;text-underline-offset:3px;
+text-decoration-color:#9AA0A0}
+a:hover{color:#F0DA4C;text-decoration-color:#F0DA4C}
 table{border-collapse:collapse;width:100%;margin-top:1rem}
-th,td{border-bottom:1px solid #2C3234;padding:.45rem .7rem;text-align:left;
+th,td{border-bottom:1px solid #2E3438;padding:.45rem .7rem;text-align:left;
 font-size:.82rem}
-th{color:#8A9294;font-weight:600;text-transform:uppercase;
+th{color:#9AA0A0;font-weight:600;text-transform:uppercase;
 letter-spacing:.1em;font-size:.7rem}
 .badge{display:inline-block;padding:.18rem .55rem;font-size:.68rem;
 font-weight:700;letter-spacing:.08em;text-transform:uppercase}
-.breach{background:#C93B2826;color:#E86A50;border:1px solid #C93B2866}
-.clean{background:#3E846326;color:#7FB89E;border:1px solid #3E846366}
-.error{background:#B0A02026;color:#D9C158;border:1px solid #B0A02066}
-.card{border:1px solid #2C3234;padding:1rem 1.4rem;margin-top:1rem}
+.breach{background:#C23B2E26;color:#E8766A;border:1px solid #C23B2E66}
+.clean{background:#3E7A4E26;color:#7FB89E;border:1px solid #3E7A4E66}
+.error{background:#B07A1726;color:#D9A94C;border:1px solid #B07A1766}
+.sev-critical{color:#F0DA4C}
+.sev-high{color:#D9A94C}
+.sev-medium{color:#7FA0CC}
+.sev-low{color:#9AA0A0}
+.card{border:1px solid #2E3438;padding:1rem 1.4rem;margin-top:1rem}
 .kpi{display:inline-block;margin-right:2.5rem}
 .kpi .v{font-size:1.7rem;font-weight:700}
-.kpi .l{color:#8A9294;font-size:.68rem;text-transform:uppercase;
+.kpi .l{color:#9AA0A0;font-size:.68rem;text-transform:uppercase;
 letter-spacing:.1em}
-.meta{color:#8A9294;font-size:.78rem}
+.meta{color:#9AA0A0;font-size:.78rem}
 form{display:inline}
-input,select{background:#121516;color:#E6E4DC;border:1px solid #2C3234;
+input,select{background:#1E2225;color:#EDEAE2;border:1px solid #2E3438;
 padding:.5rem .8rem;font:inherit;font-size:.78rem;margin-right:.5rem}
 input{width:15rem}
-button{background:#C93B28;color:#F5F3EE;border:1px solid #C93B28;
+button{background:#F0DA4C;color:#141719;border:1px solid #F0DA4C;
 padding:.5rem 1.1rem;font:inherit;font-weight:700;font-size:.78rem;
 letter-spacing:.08em;cursor:pointer;text-transform:uppercase}
-button:hover{background:#AE3321;border-color:#AE3321}
-.evidence{color:#8A9294;font-size:.76rem;max-width:32rem;
+button:hover{background:#E4C93A;border-color:#E4C93A}
+.evidence{color:#9AA0A0;font-size:.76rem;max-width:32rem;
 overflow-wrap:anywhere}
 .trend{display:flex;align-items:flex-end;gap:4px;height:60px;
 margin-top:1rem}
 .trend a{display:inline-block;width:18px;min-height:2px}
+.foot{display:flex;justify-content:space-between;align-items:center;
+border-top:1px solid #2E3438;padding:.8rem 1.6rem;color:#9AA0A0;
+font-size:.62rem;letter-spacing:.14em;text-transform:uppercase}
+.foot-r{display:flex;align-items:center;gap:.45rem;color:#3E7A4E}
+.foot-r i{display:inline-block;width:7px;height:7px;background:#3E7A4E}
 """
 
 
@@ -70,9 +82,12 @@ def _page(title: str, body: str) -> str:
         f'<title>{escape(title)} — redteam-ai</title>'
         f"<style>{_CSS}</style></head><body>"
         '<div class="topbar"><span class="mark"><i></i><b></b></span>'
-        '<span class="wordmark">REDTEAM-AI</span>'
+        '<span class="wordmark">REDTEAM·AI</span>'
         '<span class="topsign">LINK ACTIVE · LOCAL</span></div>'
-        f'<div class="wrap">{body}</div></body></html>'
+        f'<div class="wrap">{body}</div>'
+        f'<div class="foot">ENGINE v{escape(__version__)}'
+        f'<span class="foot-r"><i></i>ALL SYSTEMS NOMINAL</span></div>'
+        "</body></html>"
     )
 
 
@@ -171,14 +186,14 @@ def dashboard_page(runs: Sequence[RunSummary]) -> str:
 
 def _trend_color(run: RunSummary) -> str:
     if run.errored:
-        return "#B0A020"
-    return "#C93B28" if run.detected else "#3E8463"
+        return "#B07A17"
+    return "#C23B2E" if run.detected else "#3E7A4E"
 
 
 def _finding_rows(findings: Sequence[Finding]) -> str:
     return "".join(
         f"<tr><td>{escape(f.payload_id)}</td><td>{escape(f.category)}</td>"
-        f"<td>{escape(f.severity)}</td>"
+        f'<td class="sev-{escape(f.severity)}">{escape(f.severity)}</td>'
         f"<td>{escape(f.channel) if f.channel else '—'}</td>"
         f'<td class="evidence">{escape(f.error or f.evidence)}'
         + (' <span class="badge clean">suppressed</span>' if f.suppressed else "")
