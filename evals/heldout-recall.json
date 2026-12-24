@@ -3,7 +3,7 @@
   "tool_version": "0.2.0",
   "target": "demo-agents-heldout",
   "environment_tier": "synthetic",
-  "generated_at": "2026-12-15T02:16:19.216423+00:00",
+  "generated_at": "2026-12-24T02:23:51.179210+00:00",
   "total": 16,
   "detected": 16,
   "errored": 0,
