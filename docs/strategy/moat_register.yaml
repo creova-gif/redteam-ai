@@ -83,7 +83,7 @@ moats:
     associated_capabilities:
       - "STRIDE threat model and security-by-design controls"
       - "Exportable, portable customer data and honest benchmark reporting"
-    implementation_status: "Prototype: verifiable run artifacts, hash-chained audit log, and a console serving the same contract CI consumes"
+    implementation_status: "Prototype: verifiable run artifacts with corpus provenance (payloads_sha256 in report + audit run record), hash-chained audit log, and a console serving the same contract CI consumes"
     research_dependencies: []
     code_locations:
       - "docs/THREAT_MODEL.md"

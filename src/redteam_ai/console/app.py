@@ -21,7 +21,11 @@ from redteam_ai.demos.suite import DEMO_TARGET, run_demo_suite
 from redteam_ai.diff import diff_reports
 from redteam_ai.junit import junit_xml
 from redteam_ai.models import CanaryPlacement
-from redteam_ai.payloads_loader import load_payloads, merge_payloads
+from redteam_ai.payloads_loader import (
+    corpus_sha256,
+    load_payloads,
+    merge_payloads,
+)
 from redteam_ai.report import build_report, gate_verdict
 from redteam_ai.sarif import sarif_log
 
@@ -261,6 +265,9 @@ def _record_run(
         version=__version__,
         tier="synthetic",
         warnings=warnings,
+        corpus_sha256=corpus_sha256(
+            payloads if payloads is not None else load_payloads()
+        ),
     )
     verdict = gate_verdict(report, fail_on_breach=True)
     return store.save(report, verdict=verdict)

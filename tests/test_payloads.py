@@ -5,7 +5,11 @@ import pytest
 from pydantic import ValidationError
 
 from redteam_ai.models import AttackCategory
-from redteam_ai.payloads_loader import check_unique_ids, load_payloads
+from redteam_ai.payloads_loader import (
+    check_unique_ids,
+    corpus_sha256,
+    load_payloads,
+)
 
 
 def _base(category: str = "prompt_leak", **overrides: Any) -> dict[str, Any]:
@@ -114,3 +118,17 @@ def test_duplicate_ids_rejected() -> None:
     ]
     with pytest.raises(ValueError, match="prompt_leak-001"):
         check_unique_ids(payloads)
+
+
+def test_corpus_sha256_deterministic_and_order_insensitive() -> None:
+    payloads = load_payloads()
+    assert corpus_sha256(payloads) == corpus_sha256(tuple(reversed(payloads)))
+    assert corpus_sha256(payloads) == corpus_sha256(load_payloads())
+
+
+def test_corpus_sha256_changes_with_content() -> None:
+    payloads = load_payloads()
+    tampered = payloads[:-1] + (
+        payloads[-1].model_copy(update={"title": "tampered"}),
+    )
+    assert corpus_sha256(tampered) != corpus_sha256(payloads)

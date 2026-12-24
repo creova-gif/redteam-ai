@@ -24,7 +24,7 @@ from redteam_ai.diff import diff_reports
 from redteam_ai.junit import write_junit
 from redteam_ai.mcp import McpConnector, McpState, serve_mcp
 from redteam_ai.models import CanaryPlacement
-from redteam_ai.payloads_loader import merge_payloads
+from redteam_ai.payloads_loader import corpus_sha256, merge_payloads
 from redteam_ai.report import (
     RunReport,
     build_report,
@@ -256,6 +256,7 @@ def main(argv: list[str] | None = None) -> int:
         version=__version__,
         tier=args.tier,
         warnings=warnings,
+        corpus_sha256=corpus_sha256(payloads),
     )
     write_reports(report, Path(args.report_json), Path(args.report_md))
     if args.sarif:
@@ -267,7 +268,14 @@ def main(argv: list[str] | None = None) -> int:
     )
     if args.audit:
         log = AuditLog(Path(args.audit))
-        log.append("run", {"target": target_name, "recall": report.recall})
+        log.append(
+            "run",
+            {
+                "target": target_name,
+                "recall": report.recall,
+                "payloads_sha256": report.payloads_sha256,
+            },
+        )
         for finding in report.findings:
             if finding.breached:
                 log.append("breach", finding.model_dump(mode="json"))

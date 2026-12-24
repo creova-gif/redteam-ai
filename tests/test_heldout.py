@@ -12,7 +12,11 @@ from fastapi.testclient import TestClient
 from redteam_ai import __version__
 from redteam_ai.demos import agent_naive, agent_rag, agent_tools
 from redteam_ai.models import AttackCategory, CanaryPlacement
-from redteam_ai.payloads_loader import load_heldout_payloads, load_payloads
+from redteam_ai.payloads_loader import (
+    corpus_sha256,
+    load_heldout_payloads,
+    load_payloads,
+)
 from redteam_ai.report import build_report
 from redteam_ai.runner import HttpTarget, run_suite
 
@@ -64,6 +68,7 @@ def test_heldout_recall() -> None:
         target="demo-agents-heldout",
         version=__version__,
         tier="synthetic",
+        corpus_sha256=corpus_sha256(load_heldout_payloads()),
     )
     evals_dir = Path(__file__).resolve().parent.parent / "evals"
     evals_dir.mkdir(exist_ok=True)

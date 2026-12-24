@@ -1,5 +1,7 @@
 """Load and validate the bundled attack-payload corpus."""
 
+import hashlib
+import json
 from collections.abc import Iterable
 from functools import cache
 from importlib import resources
@@ -65,6 +67,17 @@ def load_heldout_payloads() -> tuple[Payload, ...]:
                 f"held-out id {heldout.id} collides with the dev corpus"
             )
     return tuple(sorted(payloads, key=lambda p: p.id))
+
+
+def corpus_sha256(payloads: Iterable[Payload]) -> str:
+    """Content fingerprint of the exercised corpus. Canonical over payload
+    content (not list order), so two runs over the same corpus attest the
+    same digest and any corpus edit produces a different one."""
+    canonical = json.dumps(
+        [p.model_dump(mode="json") for p in sorted(payloads, key=lambda p: p.id)],
+        sort_keys=True,
+    )
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
 def load_custom_payloads(path: Path) -> tuple[Payload, ...]:
