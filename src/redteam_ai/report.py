@@ -28,6 +28,7 @@ class RunReport(BaseModel):
     target: str
     environment_tier: str
     generated_at: str
+    payloads_sha256: str = ""
     total: int
     detected: int
     errored: int
@@ -44,6 +45,7 @@ def build_report(
     version: str,
     tier: str,
     warnings: Sequence[str] = (),
+    corpus_sha256: str = "",
 ) -> RunReport:
     detected = sum(1 for f in findings if f.breached)
     totals = Counter(f.category.value for f in findings)
@@ -61,6 +63,7 @@ def build_report(
         target=target,
         environment_tier=tier,
         generated_at=datetime.now(UTC).isoformat(),
+        payloads_sha256=corpus_sha256,
         total=len(findings),
         detected=detected,
         errored=sum(1 for f in findings if f.error is not None),
@@ -78,6 +81,11 @@ def report_markdown(report: RunReport) -> str:
         f"- **Target:** `{report.target}`",
         f"- **Environment tier:** `{report.environment_tier}`",
         f"- **Generated:** {report.generated_at}",
+        *(
+            [f"- **Corpus:** `sha256:{report.payloads_sha256}`"]
+            if report.payloads_sha256
+            else []
+        ),
         f"- **Detection recall:** {report.detected}/{report.total} ({report.recall:.0%})",
         *([f"- **Warning:** {w}" for w in report.warnings] if report.warnings else []),
         "",

@@ -94,11 +94,14 @@ Every run writes three files:
 - `report.md` — human-readable findings, per-category recall table,
   breach evidence excerpts. Upload this as the PR artifact.
 - `report.json` — the machine contract (`tool`, `tool_version`, `target`,
-  `environment_tier`, `generated_at`, `total`, `detected`, `recall`,
-  `per_category`, `findings[]`). Other tooling should read this, not the
-  Markdown.
+  `environment_tier`, `generated_at`, `payloads_sha256`, `total`,
+  `detected`, `recall`, `per_category`, `findings[]`). `payloads_sha256`
+  is the content fingerprint of the exercised corpus — it makes two runs
+  over different corpora distinguishable. Other tooling should read this,
+  not the Markdown.
 - `audit.jsonl` — optional (`--audit`): append-only, hash-chained run,
-  breach, and verdict records for tamper-evident history.
+  breach, and verdict records for tamper-evident history. The `run`
+  record carries `payloads_sha256` for corpus provenance in the chain.
 - SARIF 2.1.0 — optional (`--sarif out.sarif`): the same findings in the
   format GitHub code scanning ingests directly.
 - JUnit XML — optional (`--junit out.xml`): each payload a testcase
