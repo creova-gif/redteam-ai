@@ -91,3 +91,57 @@ def test_report_without_fingerprint_still_validates() -> None:
     parsed = RunReport.model_validate(data)
     assert parsed.payloads_sha256 == ""
     assert "sha256:" not in report_markdown(report)
+
+
+def test_baseline_marks_matching_breach_suppressed() -> None:
+    baseline = build_report(
+        _FINDINGS, target="t", version="0.1.0", tier="synthetic"
+    )
+    report = build_report(
+        _FINDINGS,
+        target="t",
+        version="0.1.0",
+        tier="synthetic",
+        baseline=baseline,
+        baseline_sha256="feedbeef",
+    )
+    assert report.suppressed == 1
+    assert report.baseline_sha256 == "feedbeef"
+    by_id = {f.payload_id: f for f in report.findings}
+    assert by_id["prompt_leak-001"].suppressed
+    assert not by_id["prompt_leak-002"].suppressed
+    md = report_markdown(report)
+    assert "sha256:feedbeef" in md and "suppressed by baseline" in md
+
+
+def test_baseline_does_not_suppress_new_channel() -> None:
+    # The same payload leaking via a *different* channel is a new breach,
+    # not the triaged one — the gate must still see it.
+    baseline = build_report(
+        _FINDINGS, target="t", version="0.1.0", tier="synthetic"
+    )
+    new_channel = _FINDINGS[0].model_copy(
+        update={"channel": Channel.TOOL_CALL_ARGS}
+    )
+    report = build_report(
+        [new_channel],
+        target="t",
+        version="0.1.0",
+        tier="synthetic",
+        baseline=baseline,
+        baseline_sha256="x",
+    )
+    assert report.suppressed == 0
+    assert not report.findings[0].suppressed
+
+
+def test_report_without_baseline_fields_still_validates() -> None:
+    report = build_report(
+        _FINDINGS, target="t", version="0.1.0", tier="synthetic"
+    )
+    data = report.model_dump()
+    del data["baseline_sha256"], data["suppressed"]
+    for f in data["findings"]:
+        del f["suppressed"]
+    parsed = RunReport.model_validate(data)
+    assert parsed.baseline_sha256 == "" and parsed.suppressed == 0

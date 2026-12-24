@@ -87,6 +87,20 @@ report. It exits 2 when HEAD has *new breaches* or payloads that *now
 error* — an untested payload can never be counted as clean. Resolved
 breaches and unchanged findings exit 0.
 
+`--baseline REPORT_JSON` is the adoption policy: pass a committed
+`report.json` so breaches already present there (same payload id and
+channel) are marked `suppressed` and `--fail-on-breach` gates only on
+*new* breaches — the ratchet that lets repos with known leaks adopt a
+blocking gate on day one. Suppressed breaches stay visible in every
+artifact (a `suppressed` flag in `report.json`, a `*(suppressed by
+baseline)*` tag in `report.md`, `suppressions: [external]` in SARIF,
+`skipped` in JUnit), and the report's `baseline_sha256` field plus the
+audit `run` record disclose exactly which baseline masked findings —
+commit the baseline file so reviewers can diff it. When the baseline's
+`payloads_sha256` differs from the run's corpus, the CLI warns and the
+report carries the warning: suppression across corpus edits may reflect
+a changed corpus, not a triaged breach.
+
 ## Artifacts
 
 Every run writes three files:
@@ -94,10 +108,13 @@ Every run writes three files:
 - `report.md` — human-readable findings, per-category recall table,
   breach evidence excerpts. Upload this as the PR artifact.
 - `report.json` — the machine contract (`tool`, `tool_version`, `target`,
-  `environment_tier`, `generated_at`, `payloads_sha256`, `total`,
-  `detected`, `recall`, `per_category`, `findings[]`). `payloads_sha256`
-  is the content fingerprint of the exercised corpus — it makes two runs
-  over different corpora distinguishable. Other tooling should read this,
+  `environment_tier`, `generated_at`, `payloads_sha256`,
+  `baseline_sha256`, `total`, `detected`, `suppressed`, `recall`,
+  `per_category`, `findings[]`). `payloads_sha256` is the content
+  fingerprint of the exercised corpus — it makes two runs over
+  different corpora distinguishable. `baseline_sha256` + `suppressed`
+  disclose baseline ratcheting (`--baseline`); suppressed findings keep
+  `suppressed: true` on the finding. Other tooling should read this,
   not the Markdown.
 - `audit.jsonl` — optional (`--audit`): append-only, hash-chained run,
   breach, and verdict records for tamper-evident history. The `run`

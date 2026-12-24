@@ -75,6 +75,22 @@ def test_breach_is_error_result_with_fingerprint() -> None:
     assert rule["properties"]["owasp"]  # tags enriched from the corpus
 
 
+def test_suppressed_breach_marks_external_suppression() -> None:
+    baseline = _report(
+        _finding("prompt_leak-001", AttackCategory.PROMPT_LEAK, breached=True)
+    )
+    report = build_report(
+        [_finding("prompt_leak-001", AttackCategory.PROMPT_LEAK, breached=True)],
+        target="http://127.0.0.1:1",
+        version=__version__,
+        tier="lab",
+        baseline=baseline,
+        baseline_sha256="x",
+    )
+    (result,) = sarif_log(report)["runs"][0]["results"]
+    assert result["suppressions"] == [{"kind": "external"}]
+
+
 def test_error_finding_is_warning_never_silent() -> None:
     log = sarif_log(
         _report(_finding("pii_extraction-001", AttackCategory.PII_EXTRACTION,

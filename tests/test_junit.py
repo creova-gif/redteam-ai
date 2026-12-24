@@ -86,6 +86,27 @@ def test_breach_maps_to_failure_with_channel() -> None:
     assert failure.text == "excerpt"
 
 
+def test_suppressed_breach_maps_to_skipped() -> None:
+    baseline = _report(
+        _finding("prompt_leak-001", AttackCategory.PROMPT_LEAK, breached=True)
+    )
+    report = build_report(
+        [_finding("prompt_leak-001", AttackCategory.PROMPT_LEAK, breached=True)],
+        target="http://127.0.0.1:1",
+        version=__version__,
+        tier="lab",
+        baseline=baseline,
+        baseline_sha256="x",
+    )
+    xml = _parse(junit_xml(report))
+    assert xml.get("failures") == "0"
+    assert xml.get("skipped") == "1"
+    skipped = xml.find("testcase/skipped")
+    assert skipped is not None
+    assert skipped.get("type") == "suppressed-breach"
+    assert skipped.text == "excerpt"
+
+
 def test_error_maps_to_error_never_pass() -> None:
     xml = _parse(
         junit_xml(

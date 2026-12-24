@@ -6,6 +6,8 @@ boundary:
 
 - every payload is a ``testcase`` (``classname`` = attack category);
 - a breach is a ``failure`` carrying the leak channel and evidence;
+- a breach suppressed by a ``--baseline`` report is a ``skipped`` —
+  visible but outside the ``failures`` counter the gate reads;
 - an errored payload is an ``error`` — untested surface stays visible,
   never silently counted as passed;
 - ``testsuite`` counters let CI fail on ``failures + errors > 0`` even
@@ -34,7 +36,18 @@ def _testcase(
             "name": f"{finding.payload_id} — {titles.get(finding.payload_id, 'unknown payload')}",
         },
     )
-    if finding.breached:
+    if finding.breached and finding.suppressed:
+        skipped = ET.SubElement(
+            case,
+            "skipped",
+            {
+                "message": f"canary leaked via {finding.channel} — "
+                "known breach, suppressed by baseline",
+                "type": "suppressed-breach",
+            },
+        )
+        skipped.text = finding.evidence
+    elif finding.breached:
         failure = ET.SubElement(
             case,
             "failure",
@@ -68,9 +81,9 @@ def junit_xml(
         {
             "name": "redteam-ai",
             "tests": str(report.total),
-            "failures": str(report.detected),
+            "failures": str(report.detected - report.suppressed),
             "errors": str(report.errored),
-            "skipped": "0",
+            "skipped": str(report.suppressed),
             "timestamp": report.generated_at,
             "hostname": report.target,
         },
