@@ -148,3 +148,17 @@ def test_console_diff_warns_on_corpus_mismatch(tmp_path) -> None:
     page = client.get(f"/runs/{head_id}/diff/{base_id}")
     assert page.status_code == 200
     assert "corpora differ" in page.text
+
+
+def test_run_page_shows_corpus_fingerprint(tmp_path) -> None:
+    from redteam_ai.console.store import RunStore
+
+    sha = "a" * 64
+    store = RunStore(tmp_path)
+    run_id = store.save(_report_with_corpus(sha), verdict=0)
+    client = TestClient(create_console(tmp_path))
+    page = client.get(f"/runs/{run_id}")
+    assert page.status_code == 200
+    assert "corpus" in page.text
+    assert sha[:12] in page.text
+    assert sha in page.text  # full digest on the code element's title

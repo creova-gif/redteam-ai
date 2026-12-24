@@ -212,7 +212,14 @@ def run_page(
         f'<p class="meta">target <code>{escape(report.target)}</code> · '
         f"{escape(report.generated_at)} · tier "
         f"<code>{escape(report.environment_tier)}</code> · tool "
-        f"{escape(report.tool)} {escape(report.tool_version)} · audit "
+        f"{escape(report.tool)} {escape(report.tool_version)}"
+        + (
+            f" · corpus <code title=\"{escape(report.payloads_sha256)}\">"
+            f"{escape(report.payloads_sha256[:12])}…</code>"
+            if report.payloads_sha256
+            else ""
+        )
+        + " · audit "
         + (
             '<span class="badge clean">CHAIN VERIFIED</span>'
             if audit
