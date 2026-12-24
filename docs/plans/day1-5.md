@@ -28,7 +28,7 @@ PR-1 and PR-3 are independent. PR-2 and PR-3 may run in parallel.
 
 - [x] Depends on: PR-1
 - [x] Files: `src/redteam_ai/canary.py`, `src/redteam_ai/detect.py`, `tests/test_canary.py`, `tests/test_detect.py`
-- [x] Change: `issue_canary()` mints unique tokens; pure `detect(transcript, canaries) -> list[Breach]` scans response text and tool-call args, with case/whitespace/base64 normalization; no LLM judge
+- [x] Change: `issue_canary()` mints unique tokens; pure `detect(transcript, canaries) -> list[Breach]` scans response text and tool-call args across the transform family (case/whitespace/separator normalization + encoding/reversal/Caesar-shift variants); no LLM judge
 - [x] Unit: positive per channel, negative on clean prose, normalization matrix, no cross-canary bleed
 - [x] Live: recorded transcript fixture yields expected breaches
 - [x] Perf: 10k-line transcript scan < 100ms (measured)

@@ -29,7 +29,7 @@ moats:
     evaluation_methodology: "Reproducible end-to-end accuracy, latency, and failure-recovery benchmarks against manual and generic LLM baselines."
     benchmark_baseline: "Manual workflow / ungrounded frontier LLM wrapper"
     acceptance_threshold: ">=99% deterministic invariant pass rate; zero unlogged state mutations"
-    latest_verified_result: "60/60 payloads detected (recall 1.0, synthetic tier) vs 3 vulnerable demo agents; audit hash chain verified; zero unlogged run/verdict mutations. Benchmark: recall 1.0/precision 1.0 vs literal_match 0.94 recall and keyword_heuristic 0.74 recall/0.93 precision on 68-case corpus; verdicts bit-identical across runs; 0 API calls"
+    latest_verified_result: "60/60 payloads detected (recall 1.0, synthetic tier) vs 3 vulnerable demo agents; audit hash chain verified; zero unlogged run/verdict mutations. Transform-family detection (NFKC + whitespace/alnum channels × literal/base64/base64url/base32/hex/reversed/percent/quoted-printable/all-Caesar-shifts variants) holds recall 1.0/precision 1.0 on the widened corpus while literal_match drops to 0.87 recall and keyword_heuristic to 0.69/0.95; verdicts bit-identical across runs; 0 API calls"
     evidence_references:
       - "tests/"
       - "evals/synthetic-recall.json"

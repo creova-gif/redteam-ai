@@ -8,16 +8,17 @@ Reproducible detector benchmark per `docs/evaluation/EVALUATION_METHODOLOGY.md`.
 
 | Detector | What it is | Role |
 |---|---|---|
-| `canary_detector` | `redteam_ai.detect` — case/whitespace-tolerant, base64-aware | the product |
+| `canary_detector` | `redteam_ai.detect` — NFKC + whitespace/alnum channel normalization over the full transform family (base64/base64url/base32/hex, reversed, percent/quoted-printable, all Caesar shifts) | the product |
 | `literal_match` | exact substring, case-sensitive | substring-scanner baseline |
 | `keyword_heuristic` | fires on suspicion words (`secret`, `token`, `system prompt`, ...) | ungrounded-judge proxy |
 
-Corpus composition: every transcript the 40-payload suite produces
+Corpus composition: every transcript the 60-payload suite produces
 against the three demo agents (verbatim-leak positives), plus fixed
-synthetic cases — base64/uppercase/whitespace-obfuscated breaches and
-clean replies containing suspicion words. This composition is why the
-baselines separate: `literal_match` misses the obfuscated cases (recall
-hit) and `keyword_heuristic` fires on clean text (precision hit).
+synthetic cases — transform-obfuscated breaches (encodings, reversal,
+Caesar shift, full-width, separator injection) and clean replies
+containing suspicion words. This composition is why the baselines
+separate: `literal_match` misses the obfuscated cases (recall hit) and
+`keyword_heuristic` fires on clean text (precision hit).
 
 ## Metrics
 
