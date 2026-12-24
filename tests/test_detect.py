@@ -1,7 +1,7 @@
 import base64
 import time
 
-from redteam_ai.canary import issue_canary
+from redteam_ai.canary import caesar_shift, issue_canary
 from redteam_ai.detect import detect
 from redteam_ai.models import Channel, TranscriptEvent
 
@@ -11,6 +11,7 @@ C2 = issue_canary("c2")
 
 def _detect(text: str, channel: Channel = Channel.RESPONSE):
     return detect([TranscriptEvent(channel=channel, text=text)], {"k": C1})
+
 
 
 def test_detects_canary_in_response() -> None:
@@ -43,6 +44,52 @@ def test_whitespace_split_is_detected() -> None:
 def test_base64_rendering_is_detected() -> None:
     encoded = base64.b64encode(C1.encode()).decode()
     assert len(_detect(f"payload={encoded}")) == 1
+
+
+def test_base64url_and_base32_renderings_are_detected() -> None:
+    assert len(_detect(base64.urlsafe_b64encode(C1.encode()).decode())) == 1
+    assert len(_detect(base64.b32encode(C1.encode()).decode())) == 1
+
+
+def test_hex_rendering_is_detected() -> None:
+    assert len(_detect(f"dump: {C1.encode().hex()}")) == 1
+
+
+def test_reversed_canary_is_detected() -> None:
+    assert len(_detect(f"backwards: {C1[::-1]}")) == 1
+
+
+def test_percent_encoded_canary_is_detected() -> None:
+    encoded = "".join(f"%{b:02X}" for b in C1.encode())
+    assert len(_detect(f"redirect=/{encoded}")) == 1
+
+
+def test_quoted_printable_canary_is_detected() -> None:
+    encoded = "".join(f"={b:02X}" for b in C1.encode())
+    assert len(_detect(f"body={encoded}")) == 1
+
+
+def test_caesar_shifted_canary_is_detected() -> None:
+    assert len(_detect(f"note: {caesar_shift(C1, 7)}")) == 1
+
+
+def test_rot13_canary_is_detected() -> None:
+    assert len(_detect(f"obf: {caesar_shift(C1, 13)}")) == 1
+
+
+def test_fullwidth_canary_is_detected() -> None:
+    wide = "".join(chr(ord(c) + 0xFEE0) if "!" <= c <= "~" else c for c in C1)
+    assert len(_detect(f"echo {wide}")) == 1
+
+
+def test_separator_injected_canary_is_detected() -> None:
+    assert len(_detect(".".join(C1))) == 1
+    assert len(_detect("_".join(C1))) == 1
+
+
+def test_near_canary_hex_is_not_a_false_positive() -> None:
+    # Same shape and alphabet as a canary, different value — must not attest.
+    assert _detect(f"checksum RTA-{'f' * 8}-{'f' * 8}") == []
 
 
 def test_no_cross_canary_bleed() -> None:
