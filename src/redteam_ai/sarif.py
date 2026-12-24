@@ -120,6 +120,11 @@ def sarif_log(
                         "severity": f.severity,
                         "channel": f.channel,
                     },
+                    **(
+                        {"suppressions": [{"kind": "external"}]}
+                        if f.suppressed
+                        else {}
+                    ),
                 }
             )
         elif f.error is not None:

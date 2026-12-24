@@ -95,7 +95,7 @@ moats:
     evaluation_methodology: "Automated security/invariant test suite and threat-model control coverage"
     benchmark_baseline: "Unverified startup MVP"
     acceptance_threshold: "100% critical/high STRIDE mitigations covered by automated tests"
-    latest_verified_result: "STRIDE threat model landed with per-mitigation test mapping; PR security gate live (dogfooded) in .github/workflows/redteam-gate.yml; console serves run artifacts with XSS/traversal coverage per THREAT_MODEL rows; field-manual brand system (REDTEAM kit) applied to README — numbered doctrine sections, kit-hex badges, exit-code contract documented 2026-12-15"
+    latest_verified_result: "STRIDE threat model landed with per-mitigation test mapping; PR security gate live (dogfooded) in .github/workflows/redteam-gate.yml; console serves run artifacts with XSS/traversal coverage per THREAT_MODEL rows; field-manual brand system (REDTEAM kit) applied to README — numbered doctrine sections, kit-hex badges, exit-code contract documented 2026-12-15; --baseline ratcheting ships with full suppression disclosure (baseline_sha256 in report+chain, suppressed findings visible in JSON/md/SARIF/JUnit/console) — a suppressed breach can never masquerade as clean"
     evidence_references:
       - "docs/THREAT_MODEL.md"
       - "docs/security-gate.md"

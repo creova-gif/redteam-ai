@@ -83,10 +83,13 @@ Every run writes the same artifacts CI consumes:
 
 `--diff base_report.json head_report.json` compares two stored reports
 and exits 2 when new breaches appear or previously-tested payloads start
-erroring — the regression gate for CI. See `docs/security-gate.md` for
-the PR-gate workflow, or drop in the packaged GitHub Action
-(`uses: creova-gif/redteam-ai@v0`) which wraps install, scan, outputs,
-and artifact upload.
+erroring — the regression gate for CI. `--baseline report.json` ratchets:
+breaches already in a committed report are marked suppressed (visible in
+every artifact, excluded from `--fail-on-breach`), so repos with known
+leaks can block only *new* breaches from day one. See
+`docs/security-gate.md` for the PR-gate workflow, or drop in the
+packaged GitHub Action (`uses: creova-gif/redteam-ai@v0`) which wraps
+install, scan, outputs, and artifact upload.
 
 `--verify-audit audit.jsonl` verifies a hash-chained audit log offline —
 exit 0 intact / exit 2 tampered or corrupt, no console required.

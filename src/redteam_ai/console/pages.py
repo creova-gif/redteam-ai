@@ -180,7 +180,9 @@ def _finding_rows(findings: Sequence[Finding]) -> str:
         f"<tr><td>{escape(f.payload_id)}</td><td>{escape(f.category)}</td>"
         f"<td>{escape(f.severity)}</td>"
         f"<td>{escape(f.channel) if f.channel else '—'}</td>"
-        f'<td class="evidence">{escape(f.error or f.evidence)}</td></tr>'
+        f'<td class="evidence">{escape(f.error or f.evidence)}'
+        + (' <span class="badge clean">suppressed</span>' if f.suppressed else "")
+        + "</td></tr>"
         for f in findings
     ) or '<tr><td colspan="5">none</td></tr>'
 
@@ -217,6 +219,12 @@ def run_page(
             f" · corpus <code title=\"{escape(report.payloads_sha256)}\">"
             f"{escape(report.payloads_sha256[:12])}…</code>"
             if report.payloads_sha256
+            else ""
+        )
+        + (
+            f" · <span title=\"baseline {escape(report.baseline_sha256)}\">"
+            f"{report.suppressed} suppressed</span>"
+            if report.baseline_sha256
             else ""
         )
         + " · audit "

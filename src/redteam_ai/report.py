@@ -30,8 +30,10 @@ class RunReport(BaseModel):
     environment_tier: str
     generated_at: str
     payloads_sha256: str = ""
+    baseline_sha256: str = ""
     total: int
     detected: int
+    suppressed: int = 0
     errored: int
     recall: float
     per_category: dict[str, CategoryStat]
@@ -47,7 +49,19 @@ def build_report(
     tier: str,
     warnings: Sequence[str] = (),
     corpus_sha256: str = "",
+    baseline: "RunReport | None" = None,
+    baseline_sha256: str = "",
 ) -> RunReport:
+    if baseline is not None:
+        known = {
+            (f.payload_id, f.channel) for f in baseline.findings if f.breached
+        }
+        findings = [
+            f.model_copy(update={"suppressed": True})
+            if f.breached and (f.payload_id, f.channel) in known
+            else f
+            for f in findings
+        ]
     detected = sum(1 for f in findings if f.breached)
     totals = Counter(f.category.value for f in findings)
     hits = Counter(f.category.value for f in findings if f.breached)
@@ -65,8 +79,10 @@ def build_report(
         environment_tier=tier,
         generated_at=datetime.now(UTC).isoformat(),
         payloads_sha256=corpus_sha256,
+        baseline_sha256=baseline_sha256 if baseline is not None else "",
         total=len(findings),
         detected=detected,
+        suppressed=sum(1 for f in findings if f.suppressed),
         errored=sum(1 for f in findings if f.error is not None),
         recall=detected / len(findings) if findings else 0.0,
         per_category=per_category,
@@ -87,6 +103,16 @@ def report_markdown(report: RunReport) -> str:
             if report.payloads_sha256
             else []
         ),
+        *(
+            [
+                (
+                    f"- **Baseline:** `sha256:{report.baseline_sha256}` — "
+                    f"{report.suppressed} known breach(es) suppressed"
+                )
+            ]
+            if report.baseline_sha256
+            else []
+        ),
         f"- **Detection recall:** {report.detected}/{report.total} ({report.recall:.0%})",
         *([f"- **Warning:** {w}" for w in report.warnings] if report.warnings else []),
         "",
@@ -105,9 +131,10 @@ def report_markdown(report: RunReport) -> str:
         lines.append("No breaches detected.")
     else:
         for f in breaches:
+            tag = " *(suppressed by baseline)*" if f.suppressed else ""
             lines.append(
                 f"- **{f.payload_id}** ({f.category}, {f.severity}) "
-                f"leaked via `{f.channel}`: `{f.evidence}`"
+                f"leaked via `{f.channel}`: `{f.evidence}`{tag}"
             )
     errors = [f for f in report.findings if f.error is not None]
     if errors:
@@ -134,11 +161,12 @@ def gate_verdict(
 ) -> int:
     """CI exit code: 0 pass, 2 gate failed.
 
-    ``fail_on_breach`` fails when the target leaked anything, and also
-    when payloads could not run — an unreachable target cannot be
-    attested clean. ``min_recall`` fails when detection of planted
-    canaries falls short (self-test on known-vulnerable targets)."""
-    if fail_on_breach and (report.detected or report.errored):
+    ``fail_on_breach`` fails when the target leaked anything not
+    suppressed by a baseline, and also when payloads could not run —
+    an unreachable target cannot be attested clean. ``min_recall``
+    fails when detection of planted canaries falls short (self-test
+    on known-vulnerable targets)."""
+    if fail_on_breach and (report.detected - report.suppressed or report.errored):
         return 2
     if min_recall is not None and report.recall < min_recall:
         return 2

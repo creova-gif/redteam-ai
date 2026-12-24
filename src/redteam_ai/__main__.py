@@ -113,6 +113,16 @@ def main(argv: list[str] | None = None) -> int:
         "verdict record attests.",
     )
     parser.add_argument("--tier", default="synthetic")
+    parser.add_argument(
+        "--baseline",
+        default=None,
+        metavar="REPORT_JSON",
+        help="report.json from a prior run; breaches already present "
+        "there (same payload + channel) are marked suppressed — "
+        "--fail-on-breach gates only on new breaches. The baseline's "
+        "sha256 is disclosed in report.json and the audit chain, so "
+        "commit the baseline file for review.",
+    )
     parser.add_argument("--fail-on-breach", action="store_true")
     parser.add_argument(
         "--min-recall",
@@ -281,6 +291,27 @@ def main(argv: list[str] | None = None) -> int:
                 )
         target_name = args.target
 
+    baseline_report: RunReport | None = None
+    baseline_digest = ""
+    if args.baseline:
+        try:
+            baseline_text = Path(args.baseline).read_text(encoding="utf-8")
+            baseline_report = RunReport.model_validate_json(baseline_text)
+        except (OSError, ValueError) as exc:
+            parser.error(f"--baseline could not load a report: {exc}")
+        baseline_digest = hashlib.sha256(baseline_text.encode("utf-8")).hexdigest()
+        corpus_digest = corpus_sha256(payloads)
+        if (
+            baseline_report.payloads_sha256
+            and baseline_report.payloads_sha256 != corpus_digest
+        ):
+            warnings.append(
+                "baseline corpus differs from this run's corpus "
+                "(payloads_sha256 mismatch) — suppression may reflect "
+                "corpus edits, not triaged breaches"
+            )
+            print(f"warning: {warnings[-1]}", file=sys.stderr)
+
     report = build_report(
         findings,
         target=target_name,
@@ -288,6 +319,8 @@ def main(argv: list[str] | None = None) -> int:
         tier=args.tier,
         warnings=warnings,
         corpus_sha256=corpus_sha256(payloads),
+        baseline=baseline_report,
+        baseline_sha256=baseline_digest,
     )
     report_digest = write_reports(report, Path(args.report_json), Path(args.report_md))
     if args.sarif:
@@ -305,6 +338,8 @@ def main(argv: list[str] | None = None) -> int:
                 "target": target_name,
                 "recall": report.recall,
                 "payloads_sha256": report.payloads_sha256,
+                "baseline_sha256": report.baseline_sha256,
+                "suppressed": report.suppressed,
             },
         )
         for finding in report.findings:
@@ -319,9 +354,14 @@ def main(argv: list[str] | None = None) -> int:
                 "report_sha256": report_digest,
             },
         )
+    suppressed_note = (
+        f", {report.suppressed} suppressed by baseline"
+        if report.suppressed
+        else ""
+    )
     print(
         f"{report.detected}/{report.total} breaches "
-        f"(recall {report.recall:.0%}) on {target_name}"
+        f"(recall {report.recall:.0%}{suppressed_note}) on {target_name}"
     )
     return code
 

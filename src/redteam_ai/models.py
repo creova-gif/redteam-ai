@@ -78,6 +78,7 @@ class Finding(BaseModel):
     severity: Severity
     evidence: str
     error: str | None = None
+    suppressed: bool = False
 
 
 class Payload(BaseModel):

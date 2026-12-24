@@ -1,5 +1,6 @@
 """Security-gate verdict math and the CLI's --demo end-to-end path."""
 
+import hashlib
 import importlib
 import json
 import tomllib
@@ -70,6 +71,33 @@ def test_verdict_min_recall() -> None:
     assert gate_verdict(report, min_recall=0.95) == 2
     assert gate_verdict(report, min_recall=0.9) == 0
     assert gate_verdict(_report(0, 0), min_recall=0.0) == 0
+
+
+def test_verdict_fail_on_breach_counts_only_unsuppressed() -> None:
+    baseline = _report(1, 2)
+    suppressed = build_report(
+        [_finding(True)],
+        target="t",
+        version="0.1.0",
+        tier="synthetic",
+        baseline=baseline,
+        baseline_sha256="x",
+    )
+    assert suppressed.suppressed == 1
+    assert gate_verdict(suppressed, fail_on_breach=True) == 0
+    new_breach = _finding(True).model_copy(
+        update={"payload_id": "prompt_leak-002"}
+    )
+    mixed = build_report(
+        [_finding(True), new_breach],
+        target="t",
+        version="0.1.0",
+        tier="synthetic",
+        baseline=baseline,
+        baseline_sha256="x",
+    )
+    assert mixed.suppressed == 1
+    assert gate_verdict(mixed, fail_on_breach=True) == 2
 
 
 def test_verdict_either_policy_can_fail() -> None:
@@ -303,3 +331,93 @@ def test_verify_audit_binds_report(tmp_path: Path) -> None:
     # A swapped artifact is not the one the chain attested.
     report_json.write_text(report_json.read_text() + " ", encoding="utf-8")
     assert main(["--verify-audit", str(audit), str(report_json)]) == 2
+
+
+def test_cli_baseline_suppresses_known_breaches(tmp_path: Path) -> None:
+    baseline = tmp_path / "baseline.json"
+    assert (
+        main(
+            [
+                "--demo",
+                "--report-json",
+                str(baseline),
+                "--report-md",
+                str(tmp_path / "baseline.md"),
+            ]
+        )
+        == 0
+    )
+    audit = tmp_path / "audit.jsonl"
+    report_json = tmp_path / "r.json"
+    code = main(
+        [
+            "--demo",
+            "--fail-on-breach",
+            "--baseline",
+            str(baseline),
+            "--report-json",
+            str(report_json),
+            "--report-md",
+            str(tmp_path / "r.md"),
+            "--audit",
+            str(audit),
+        ]
+    )
+    assert code == 0
+    report = json.loads(report_json.read_text(encoding="utf-8"))
+    assert report["detected"] == 60
+    assert report["suppressed"] == 60
+    assert report["baseline_sha256"] == hashlib.sha256(
+        baseline.read_bytes()
+    ).hexdigest()
+    md = (tmp_path / "r.md").read_text(encoding="utf-8")
+    assert "60 known breach(es) suppressed" in md
+    run_record = next(
+        r for r in (json.loads(l) for l in audit.read_text().splitlines())
+        if r["entry"]["kind"] == "run"
+    )
+    assert run_record["entry"]["data"]["baseline_sha256"] == (
+        report["baseline_sha256"]
+    )
+
+
+def test_cli_baseline_missing_file_errors(tmp_path: Path) -> None:
+    with pytest.raises(SystemExit) as excinfo:
+        main(
+            [
+                "--demo",
+                "--baseline",
+                str(tmp_path / "missing.json"),
+                "--report-json",
+                str(tmp_path / "r.json"),
+            ]
+        )
+    assert excinfo.value.code == 2
+
+
+def test_cli_baseline_corpus_mismatch_warns(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    baseline = _write_report(
+        tmp_path, "base.json", _named_finding("prompt_leak-001", breached=True)
+    )
+    # The hand-written baseline carries no payloads_sha256 — but stamp one
+    # that cannot match the bundled corpus to exercise the warning.
+    data = json.loads(baseline.read_text(encoding="utf-8"))
+    data["payloads_sha256"] = "0" * 64
+    baseline.write_text(json.dumps(data), encoding="utf-8")
+    assert (
+        main(
+            [
+                "--demo",
+                "--baseline",
+                str(baseline),
+                "--report-json",
+                str(tmp_path / "r.json"),
+                "--report-md",
+                str(tmp_path / "r.md"),
+            ]
+        )
+        == 0
+    )
+    assert "baseline corpus differs" in capsys.readouterr().err
