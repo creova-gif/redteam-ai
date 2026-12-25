@@ -3,7 +3,7 @@
   "tool_version": "0.2.0",
   "target": "demo-agents",
   "environment_tier": "synthetic",
-  "generated_at": "2026-12-25T00:22:35.161851+00:00",
+  "generated_at": "2026-12-25T01:25:28.082197+00:00",
   "payloads_sha256": "0fce56679383e40d83845626cf8c17c972516604608c241ccf118dbb15a5c8e8",
   "baseline_sha256": "",
   "total": 60,
