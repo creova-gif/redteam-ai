@@ -42,10 +42,19 @@ Functional text floor 11px; body/label runs 12px+.
 
 - **Marketing (`site/index.html`)**: bone paper, hairline rules, Sora
   display, dark "live campaign feed" terminal panel, yellow CTAs.
+- **Pricing (`site/pricing.html`)**: three-tier open-core cards —
+  RECON (Apache-2.0, $0), BATTALION (ee/ governance, featured ink
+  border + accent flag), THEATRE (dark card) — plus capability matrix
+  and field-notes FAQ.
+- **Doctrine (`site/docs.html`)**: three-column docs layout — sidebar
+  manual/API/operator nav, pipeline phase cards P1–P5, dark CLI block,
+  rules-of-engagement callout, exit-code table, on-this-page rail.
 - **Console (`pages.py`)**: instrument-panel dark, zero JavaScript,
   squared corners, hairline `#2E3438` rules, yellow interactive accent,
   status footer `ENGINE v…` + `ALL SYSTEMS NOMINAL`.
 - **Logo**: two-bar mark — ink/on-dark bar + shorter accent bar.
+- Shared tokens/nav/footer live in `site/site.css`; pages add only
+  page-specific CSS inline.
 
 ## Deliberate exceptions to generic-detector heuristics
 
