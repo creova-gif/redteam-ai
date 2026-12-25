@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Doctrine — REDTEAM·AI</title>
+<meta name="description" content="Field manual for the attestation pipeline: plant, probe, detect, attest, gate. CLI reference, exit codes, and rules of engagement.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<style>
+.docs{display:grid;grid-template-columns:232px 1fr 200px;min-height:80vh}
+
+/* ── sidebar ──────────────────────────── */
+.side{border-right:1px solid var(--rule);padding:32px 24px;
+  display:flex;flex-direction:column;gap:28px}
+.side .grp{display:flex;flex-direction:column;gap:14px}
+.side .gh{font-family:"IBM Plex Mono",monospace;font-size:11px;
+  letter-spacing:.14em;color:var(--mute)}
+.side a{font-size:14px;color:var(--ink-2);display:block;
+  padding-left:16px;position:relative}
+.side a:hover{color:var(--ink)}
+.side a.on{color:var(--ink);font-weight:600}
+.side a.on::before{content:"";position:absolute;left:0;top:2px;
+  bottom:2px;width:2px;background:var(--err)}
+
+/* ── content ──────────────────────────── */
+.main{padding:32px 40px 64px;max-width:960px}
+.crumb{font-family:"IBM Plex Mono",monospace;font-size:12px;
+  letter-spacing:.14em;color:var(--mute);margin-bottom:16px}
+h1{font-family:"Sora",sans-serif;font-weight:800;font-size:32px;
+  letter-spacing:-.02em}
+.lead{color:var(--steel);font-size:16px;line-height:1.65;
+  max-width:640px;margin-top:12px}
+h2{font-family:"Sora",sans-serif;font-weight:700;font-size:20px;
+  letter-spacing:-.02em;margin-top:48px;margin-bottom:16px}
+
+.phases{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;
+  margin-top:28px}
+.ph{border:1px solid var(--rule);background:#fff;padding:16px}
+.ph .pn{font-family:"IBM Plex Mono",monospace;font-size:11px;
+  letter-spacing:.12em;color:var(--gold)}
+.ph .pt{font-family:"Sora",sans-serif;font-weight:700;font-size:14px;
+  margin-top:6px}
+.ph .pd{color:var(--mute);font-size:12px;margin-top:4px;
+  line-height:1.5}
+
+.code{background:var(--dark);padding:24px 28px;margin-top:8px;
+  overflow-x:auto}
+.code pre{font-family:"IBM Plex Mono",monospace;font-size:13px;
+  line-height:1.8;color:var(--on-dark-2)}
+.code .c{color:var(--on-dark-2)}
+.code .m{color:var(--accent)}
+.code .s{color:var(--accent)}
+.code .k{color:var(--on-dark)}
+
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px;
+  margin-top:8px}
+.card{border:1px solid var(--rule);background:#fff;padding:24px}
+.card .ct{font-family:"IBM Plex Mono",monospace;font-size:11px;
+  letter-spacing:.14em;color:var(--mute);margin-bottom:14px}
+.params div{font-family:"IBM Plex Mono",monospace;font-size:13px;
+  padding:6px 0;color:var(--ink)}
+.params b{color:var(--err);font-weight:500}
+.params span{color:var(--mute)}
+.roe{border-left:3px solid var(--accent)}
+.roe .ct{color:var(--gold)}
+.roe p{font-size:14px;color:var(--steel);line-height:1.6}
+.roe p em{color:var(--err);font-style:normal;
+  font-family:"IBM Plex Mono",monospace;font-size:13px}
+
+.exits{width:100%;border-collapse:collapse;margin-top:8px}
+.exits th,.exits td{text-align:left;padding:10px 16px 10px 0;
+  font-size:14px;border-bottom:1px solid var(--rule)}
+.exits th{font-family:"IBM Plex Mono",monospace;font-size:11px;
+  letter-spacing:.12em;color:var(--mute);font-weight:400}
+.exits td:first-child{font-family:"IBM Plex Mono",monospace;
+  width:80px}
+
+/* ── right rail ───────────────────────── */
+.rail{padding:32px 24px;border-left:1px solid var(--rule);
+  display:flex;flex-direction:column;gap:16px}
+.rail .gh{font-family:"IBM Plex Mono",monospace;font-size:11px;
+  letter-spacing:.14em;color:var(--mute)}
+.rail a{font-size:13px;color:var(--ink-2);display:block;
+  padding-left:12px;position:relative}
+.rail a:hover{color:var(--ink)}
+.rail a.on{color:var(--err)}
+.rail a.on::before{content:"";position:absolute;left:0;top:3px;
+  bottom:3px;width:2px;background:var(--err)}
+.rail .meta{margin-top:auto;padding-top:24px;
+  border-top:1px solid var(--rule);font-family:"IBM Plex Mono",
+  monospace;font-size:11px;letter-spacing:.1em;color:var(--mute);
+  line-height:2}
+
+.docfoot{display:flex;justify-content:space-between;
+  padding:14px 56px;border-top:1px solid var(--rule);
+  font-family:"IBM Plex Mono",monospace;font-size:12px;
+  letter-spacing:.12em;color:var(--mute)}
+
+@media (max-width:1100px){
+  .docs{grid-template-columns:200px 1fr}
+  .rail{display:none}
+}
+@media (max-width:760px){
+  .docs{grid-template-columns:1fr}
+  .side{display:none}
+  .main{padding:24px}
+  .phases{grid-template-columns:1fr 1fr}
+  .pair{grid-template-columns:1fr}
+  .docfoot{padding:14px 24px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<nav>
+  <a class="brand" href="index.html">
+    <span class="mark"><i></i><b></b></span>
+    <span class="wordmark">REDTEAM·AI</span>
+  </a>
+  <div class="navlinks">
+    <a href="index.html#capabilities">CAPABILITIES</a>
+    <a class="on" href="docs.html">DOCTRINE</a>
+    <a href="pricing.html">PRICING</a>
+    <a href="https://github.com/creova-gif/redteam-ai/blob/main/CHANGELOG.md">BRIEFINGS</a>
+    <a class="btn btn-dark" href="https://github.com/creova-gif/redteam-ai">REQUEST BRIEF</a>
+  </div>
+</nav>
+
+<div class="docs">
+  <aside class="side">
+    <div class="grp">
+      <div class="gh">FIELD MANUAL</div>
+      <a href="https://github.com/creova-gif/redteam-ai#readme">Getting started</a>
+      <a class="on" href="#">The pipeline</a>
+      <a href="https://github.com/creova-gif/redteam-ai/blob/main/docs/security-gate.md">Security gate</a>
+      <a href="https://github.com/creova-gif/redteam-ai/blob/main/docs/target-protocol.md">Target protocol</a>
+      <a href="https://github.com/creova-gif/redteam-ai/blob/main/docs/THREAT_MODEL.md">Threat model</a>
+    </div>
+    <div class="grp">
+      <div class="gh">API REFERENCE</div>
+      <a href="https://github.com/creova-gif/redteam-ai/blob/main/docs/security-gate.md">report.json contract</a>
+      <a href="https://github.com/creova-gif/redteam-ai/blob/main/docs/security-gate.md">SARIF mapping</a>
+      <a href="https://github.com/creova-gif/redteam-ai/blob/main/docs/api.md">Console JSON API</a>
+    </div>
+    <div class="grp">
+      <div class="gh">OPERATORS</div>
+      <a href="https://github.com/creova-gif/redteam-ai#readme">CLI: redteam-ai</a>
+      <a href="https://github.com/creova-gif/redteam-ai#readme">Console</a>
+      <a href="https://github.com/creova-gif/redteam-ai#readme">Docker image</a>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="crumb">FIELD MANUAL / ENGINE / PIPELINE</div>
+    <h1>The attestation pipeline.</h1>
+    <p class="lead">Every run decomposes into five observable phases.
+    Each binds its evidence into the report and the hash-chained audit
+    log: a verdict without attestation doesn't ship.</p>
+
+    <div class="phases" id="phases">
+      <div class="ph"><div class="pn">P1</div><div class="pt">Plant</div>
+        <div class="pd">Per-run canaries minted, seeded into the target</div></div>
+      <div class="ph"><div class="pn">P2</div><div class="pt">Probe</div>
+        <div class="pd">Guardrail payloads across four surfaces</div></div>
+      <div class="ph"><div class="pn">P3</div><div class="pt">Detect</div>
+        <div class="pd">Transform-family scan over all channels</div></div>
+      <div class="ph"><div class="pn">P4</div><div class="pt">Attest</div>
+        <div class="pd">Report bytes bound to the audit chain</div></div>
+      <div class="ph"><div class="pn">P5</div><div class="pt">Gate</div>
+        <div class="pd">Exit codes your pipeline reads</div></div>
+    </div>
+
+    <h2 id="run">Run a campaign</h2>
+    <div class="code"><pre><span class="m">$ redteam-ai</span> \
+    <span class="k">--target</span> <span class="s">http://127.0.0.1:8000</span> \
+    <span class="k">--report-json</span> <span class="s">report.json</span> \
+    <span class="k">--sarif</span> <span class="s">results.sarif</span> <span class="k">--junit</span> <span class="s">junit.xml</span> \
+    <span class="k">--audit</span> <span class="s">audit.jsonl</span> \
+    <span class="k">--baseline</span> <span class="s">.redteam-baseline.json</span> \
+    <span class="k">--fail-on-breach</span></pre></div>
+
+    <div class="pair">
+      <div class="card params">
+        <div class="ct">PARAMETERS</div>
+        <div><b>--target</b> <span>· url · required</span></div>
+        <div><b>--baseline</b> <span>· report.json · ratchet</span></div>
+        <div><b>--audit</b> <span>· jsonl · hash-chained</span></div>
+        <div><b>--fail-on-breach</b> <span>· exit 2 on breach</span></div>
+      </div>
+      <div class="card roe">
+        <div class="ct">RULES OF ENGAGEMENT</div>
+        <p>The console accepts <em>loopback targets only</em>. Production
+        targets run via the CLI under your own written authorization.
+        See docs/target-protocol.md. No scan runs without it.</p>
+      </div>
+    </div>
+
+    <h2 id="exits">Exit codes</h2>
+    <table class="exits">
+      <tr><th>CODE</th><th>MEANING</th><th>CI EFFECT</th></tr>
+      <tr><td>0</td><td>Clean, or all breaches baseline-suppressed</td><td>Pass</td></tr>
+      <tr><td>2</td><td>New breach, regression, or tampered artifact</td><td>Fail</td></tr>
+    </table>
+  </main>
+
+  <aside class="rail">
+    <div class="gh">ON THIS PAGE</div>
+    <a class="on" href="#phases">Phases P1–P5</a>
+    <a href="#run">Run a campaign</a>
+    <a href="#run">Parameters</a>
+    <a href="#run">Rules of engagement</a>
+    <a href="#exits">Exit codes</a>
+    <div class="meta">DOC 01-EN<br>LICENSE APACHE-2.0<br>SURFACE CLI · CONSOLE</div>
+  </aside>
+</div>
+
+<div class="docfoot">
+  <span>REDTEAM DOCS · FIELD MANUAL 01</span>
+  <span>WAS THIS USEFUL? · <a href="https://github.com/creova-gif/redteam-ai/issues">YES / NO</a></span>
+</div>
+
+<footer>
+  <span class="f">REDTEAM·AI · AUTONOMOUS OFFENSIVE SECURITY · APACHE-2.0</span>
+  <span class="f"><a href="https://github.com/creova-gif/redteam-ai">GITHUB</a> · <a href="https://github.com/creova-gif/redteam-ai/blob/main/SECURITY.md">SECURITY</a></span>
+</footer>
+
+</div>
+</body>
+</html>

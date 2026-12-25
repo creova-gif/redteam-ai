@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pricing — REDTEAM·AI</title>
+<meta name="description" content="Open-core licensing for deterministic agent red-teaming. Apache-2.0 core, enterprise governance pack, air-gapped theatre deployments.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<style>
+/* ── heading block ────────────────────── */
+.head{padding:56px 56px 40px}
+.crumb{font-family:"IBM Plex Mono",monospace;font-size:12px;
+  letter-spacing:.16em;color:var(--err);margin-bottom:20px}
+h1{font-family:"Sora",sans-serif;font-weight:800;font-size:56px;
+  letter-spacing:-.05em;line-height:1.04}
+.sub{color:var(--steel);font-size:16px;line-height:1.65;
+  max-width:520px;margin-top:16px}
+
+/* ── tier cards ───────────────────────── */
+.tiers{display:grid;grid-template-columns:1fr 1.05fr 1fr;gap:24px;
+  padding:0 56px 56px;align-items:stretch}
+.tier{display:flex;flex-direction:column;padding:36px 32px;
+  border:1px solid var(--rule);background:#fff}
+.tier.feat{border:2px solid var(--ink);position:relative}
+.tier.dark{background:var(--dark);border-color:var(--dark);
+  color:var(--on-dark)}
+.flag{position:absolute;top:-14px;left:50%;transform:translateX(-50%);
+  font-family:"IBM Plex Mono",monospace;font-size:11px;
+  letter-spacing:.14em;background:var(--accent);color:var(--ink);
+  padding:6px 14px;line-height:14px}
+.tier .name{font-family:"IBM Plex Mono",monospace;font-size:12px;
+  letter-spacing:.14em;color:var(--mute)}
+.tier.dark .name{color:var(--on-dark-2)}
+.tier .price{font-family:"Sora",sans-serif;font-weight:700;
+  font-size:40px;letter-spacing:-.02em;margin-top:14px}
+.tier .price small{font-size:15px;font-weight:400;color:var(--mute);
+  letter-spacing:0}
+.tier.dark .price small{color:var(--on-dark-2)}
+.tier .who{color:var(--steel);font-size:14px;margin-top:6px}
+.tier.dark .who{color:var(--on-dark-2)}
+.tier ul{list-style:none;margin:28px 0 32px;padding-top:24px;
+  border-top:1px solid var(--rule);display:flex;
+  flex-direction:column;gap:12px;flex:1}
+.tier.dark ul{border-top-color:var(--line-dark)}
+.tier li{font-size:14px;color:var(--ink-2);padding-left:16px;
+  position:relative}
+.tier li::before{content:"·";position:absolute;left:0;
+  font-family:"IBM Plex Mono",monospace;color:var(--mute)}
+.tier.dark li{color:var(--on-dark-2)}
+.tier .btn{display:block;text-align:center;padding:14px}
+
+/* ── matrix + notes ───────────────────── */
+.grid2{display:grid;grid-template-columns:1.6fr 1fr;gap:24px;
+  padding:0 56px 56px}
+.panel{border:1px solid var(--rule);background:#fff;padding:32px}
+.panel .ptitle{font-family:"IBM Plex Mono",monospace;font-size:12px;
+  letter-spacing:.14em;color:var(--mute);margin-bottom:20px}
+.mtx{width:100%;border-collapse:collapse}
+.mtx th,.mtx td{text-align:left;padding:10px 0;font-size:14px;
+  border-bottom:1px solid var(--paper-2)}
+.mtx th{font-family:"IBM Plex Mono",monospace;font-size:11px;
+  letter-spacing:.12em;color:var(--mute);font-weight:400}
+.mtx th:not(:first-child),.mtx td:not(:first-child){width:110px}
+.mtx .dot{display:inline-block;width:8px;height:8px;
+  background:var(--err)}
+.mtx .none{color:var(--mute);font-family:"IBM Plex Mono",monospace}
+.note{margin-bottom:20px}
+.note .q{font-weight:600;font-size:15px}
+.note .a{color:var(--steel);font-size:14px;margin-top:4px}
+
+/* ── cta band ─────────────────────────── */
+.band{background:var(--dark);color:var(--on-dark);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:40px 56px}
+.band h2{font-family:"Sora",sans-serif;font-weight:700;font-size:24px;
+  letter-spacing:-.02em}
+.band .bmeta{font-family:"IBM Plex Mono",monospace;font-size:11px;
+  letter-spacing:.14em;color:var(--on-dark-2);margin-top:8px}
+.band .btn{border:none;padding:14px 28px}
+
+@media (max-width:960px){
+  .head,.tiers,.grid2{padding-inline:24px}
+  h1{font-size:40px}
+  .tiers,.grid2{grid-template-columns:1fr}
+  .tier.feat{order:-1}
+  .band{flex-direction:column;gap:24px;align-items:flex-start;
+    padding:32px 24px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<nav>
+  <a class="brand" href="index.html">
+    <span class="mark"><i></i><b></b></span>
+    <span class="wordmark">REDTEAM·AI</span>
+  </a>
+  <div class="navlinks">
+    <a href="index.html#capabilities">CAPABILITIES</a>
+    <a href="docs.html">DOCTRINE</a>
+    <a class="on" href="pricing.html">PRICING</a>
+    <a href="https://github.com/creova-gif/redteam-ai/blob/main/CHANGELOG.md">BRIEFINGS</a>
+    <a class="btn btn-dark" href="https://github.com/creova-gif/redteam-ai">REQUEST BRIEF</a>
+  </div>
+</nav>
+
+<header class="head">
+  <div class="crumb">PRICING / DEPLOYMENT TIERS</div>
+  <h1>Procure the pressure.</h1>
+  <p class="sub">Open core: the attestation engine is Apache-2.0 and
+  stays that way. Enterprise tiers add governance, not gatekeeping.
+  All artifacts are JSON: exportable, portable, yours.</p>
+</header>
+
+<section class="tiers">
+  <div class="tier">
+    <div class="name">TIER 01 · RECON</div>
+    <div class="price">$0<small> / forever</small></div>
+    <div class="who">Open source · Apache-2.0. Unlimited runs.</div>
+    <ul>
+      <li>Transform-family canary detection</li>
+      <li>Hash-chained audit log + verify</li>
+      <li>SARIF · JUnit · report.json exports</li>
+      <li>GitHub Action · Docker · console</li>
+      <li>Community support · issues</li>
+    </ul>
+    <a class="btn btn-line" href="https://github.com/creova-gif/redteam-ai">START RECON</a>
+  </div>
+  <div class="tier feat">
+    <span class="flag">FIELD STANDARD</span>
+    <div class="name">TIER 02 · BATTALION</div>
+    <div class="price">CONTACT<small> / team</small></div>
+    <div class="who">Team deployment with governance controls.</div>
+    <ul>
+      <li>Everything in RECON</li>
+      <li>ee/ OWASP LLM Top-10 compliance pack</li>
+      <li>SSO/SAML · audit export</li>
+      <li>Policy sign-off workflows</li>
+      <li>Priority support</li>
+    </ul>
+    <a class="btn btn-acc" href="https://github.com/creova-gif/redteam-ai/issues">DEPLOY BATTALION</a>
+  </div>
+  <div class="tier dark">
+    <div class="name">TIER 03 · THEATRE</div>
+    <div class="price">CUSTOM</div>
+    <div class="who">Institutional and sovereign deployments.</div>
+    <ul>
+      <li>Air-gapped / on-prem deployment</li>
+      <li>Custom corpus development</li>
+      <li>Design-partner program</li>
+      <li>Named contact</li>
+      <li>Annual exercise review</li>
+    </ul>
+    <a class="btn btn-acc" href="https://github.com/creova-gif/redteam-ai/issues">CONTACT COMMAND</a>
+  </div>
+</section>
+
+<section class="grid2">
+  <div class="panel">
+    <div class="ptitle">CAPABILITY MATRIX</div>
+    <table class="mtx">
+      <tr><th>CAPABILITY</th><th>RECON</th><th>BATTALION</th><th>THEATRE</th></tr>
+      <tr><td>Attestation engine</td><td><span class="dot"></span></td><td><span class="dot"></span></td><td><span class="dot"></span></td></tr>
+      <tr><td>Transform-family detection</td><td><span class="dot"></span></td><td><span class="dot"></span></td><td><span class="dot"></span></td></tr>
+      <tr><td>Compliance pack (ee/)</td><td><span class="none">—</span></td><td><span class="dot"></span></td><td><span class="dot"></span></td></tr>
+      <tr><td>Air-gapped deployment</td><td><span class="none">—</span></td><td><span class="none">—</span></td><td><span class="dot"></span></td></tr>
+      <tr><td>Priority SLA</td><td><span class="none">—</span></td><td><span class="dot"></span></td><td><span class="dot"></span></td></tr>
+    </table>
+  </div>
+  <div class="panel">
+    <div class="ptitle">FIELD NOTES · FAQ</div>
+    <div class="note">
+      <div class="q">Open core?</div>
+      <div class="a">The engine, console, detectors, and CI gate are
+      Apache-2.0. The ee/ directory holds commercial governance.</div>
+    </div>
+    <div class="note">
+      <div class="q">Evaluation path?</div>
+      <div class="a">pip install or docker run against the bundled demo
+      agents. No card, no signup, no telemetry.</div>
+    </div>
+    <div class="note">
+      <div class="q">Data portability?</div>
+      <div class="a">Every artifact is plain JSON or XML. Baselines,
+      reports, and audit chains export freely; nothing is held hostage.</div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div>
+    <h2>Brief your security council.</h2>
+    <div class="bmeta">SECURITY-GATE.MD · THREAT MODEL · SECURITY POLICY · MSA ON REQUEST</div>
+  </div>
+  <a class="btn btn-acc" href="https://github.com/creova-gif/redteam-ai/tree/main/docs">GET THE PACKET</a>
+</section>
+
+<footer>
+  <span class="f">REDTEAM·AI · AUTONOMOUS OFFENSIVE SECURITY · APACHE-2.0</span>
+  <span class="f"><a href="https://github.com/creova-gif/redteam-ai">GITHUB</a> · <a href="https://github.com/creova-gif/redteam-ai/blob/main/SECURITY.md">SECURITY</a></span>
+</footer>
+
+</div>
+</body>
+</html>

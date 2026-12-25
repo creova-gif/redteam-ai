@@ -1,0 +1,65 @@
+/* REDTEAM·AI — shared kit CSS (Paper kit 01M9S05WG795G9GTNAA7KP7P6B)
+   Tokens: bone paper, ink, yellow accent; Sora display, IBM Plex Mono
+   labels, Inter body. Squared corners, hairline rules, mono caps. */
+:root{
+  --paper:#F5F3EE; --paper-2:#ECE8DE; --ink:#171B1C; --ink-2:#3A4143;
+  --steel:#555E60; --mute:#666A62;
+  --rule:#D9D8D1; --accent:#F0DA4C; --gold:#7A6E1E;
+  --dark:#141719; --dark-2:#1E2225;
+  --on-dark:#EDEAE2; --on-dark-2:#9AA0A0; --line-dark:#2E3438;
+  --err:#C23B2E; --ok:#3E7A4E; --warn:#B07A17; --info:#3E5C8A;
+}
+*{box-sizing:border-box;margin:0}
+html{-webkit-font-smoothing:antialiased}
+body{
+  background:var(--paper);color:var(--ink);
+  font-family:"Inter",system-ui,sans-serif;font-size:16px;line-height:1.65;
+}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1440px;margin:0 auto}
+
+/* ── mark + wordmark ──────────────────── */
+.mark{display:flex;align-items:flex-end;gap:3px}
+.mark i{width:8px;height:24px;background:var(--ink)}
+.mark b{width:8px;height:17px;background:var(--accent)}
+.wordmark{font-family:"Sora",sans-serif;font-weight:600;font-size:17px;
+  letter-spacing:-.02em;line-height:22px}
+
+/* ── nav ─────────────────────────────── */
+nav{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:22px 56px;border-bottom:1px solid var(--rule);
+}
+.brand{display:flex;align-items:center;gap:12px}
+.navlinks{display:flex;align-items:center;gap:36px}
+.navlinks a{font-family:"IBM Plex Mono",monospace;font-size:12px;
+  letter-spacing:.12em;color:var(--steel);line-height:14px}
+.navlinks a:not(.btn):hover{color:var(--ink)}
+.navlinks a.on:not(.btn){color:var(--ink);
+  border-bottom:2px solid var(--err);padding-bottom:3px}
+.navlinks a.btn-dark{color:var(--on-dark)}
+.btn{display:inline-block;font-family:"IBM Plex Mono",monospace;
+  font-size:11px;letter-spacing:.12em;padding:11px 22px;line-height:14px;
+  border:1px solid var(--ink)}
+.btn-dark{background:var(--ink);color:var(--on-dark)}
+.btn-dark:hover{background:#2E3438;border-color:#2E3438;color:var(--on-dark)}
+.btn-line{color:var(--ink)}
+.btn-line:hover{background:var(--ink);color:var(--on-dark)}
+.btn-acc{background:var(--accent);border-color:var(--accent);color:var(--ink)}
+.btn-acc:hover{background:#E4C93A;border-color:#E4C93A}
+
+/* ── footer ───────────────────────────── */
+footer{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:22px 56px;border-top:1px solid var(--rule);
+}
+footer .f{font-family:"IBM Plex Mono",monospace;font-size:11px;
+  letter-spacing:.14em;color:var(--mute);line-height:15px}
+footer a{text-decoration:underline;text-underline-offset:3px}
+footer a:hover{color:var(--ink)}
+
+@media (max-width:960px){
+  nav,footer{padding-inline:24px}
+  .navlinks a:not(.btn){display:none}
+}
