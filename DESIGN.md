@@ -56,6 +56,12 @@ Functional text floor 11px; body/label runs 12px+.
 - Shared tokens/nav/footer live in `site/site.css`; pages add only
   page-specific CSS inline.
 
+## Voice (field doctrine)
+
+Say: "Apply pressure where it counts." "Detection is a deliverable."
+"Signed, scoped, repeatable." Never: "hack like the bad guys",
+"military-grade AI magic", "effortless, seamless, delightful".
+
 ## Deliberate exceptions to generic-detector heuristics
 
 - Bone paper `#F5F3EE` and Inter body are the designed kit choices, not

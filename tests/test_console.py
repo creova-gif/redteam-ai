@@ -29,8 +29,8 @@ def client(tmp_path: Path) -> TestClient:
 def test_dashboard_empty_state(client: TestClient) -> None:
     response = client.get("/")
     assert response.status_code == 200
-    assert "REDTEAM-AI" in response.text
-    assert "No runs recorded" in response.text
+    assert "REDTEAM·AI" in response.text
+    assert "No campaigns on record." in response.text
     assert '<div class="trend">' not in response.text  # no history yet
 
 

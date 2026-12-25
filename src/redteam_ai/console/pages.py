@@ -15,6 +15,7 @@ from redteam_ai.report import RunReport
 # verdict and severity states. Hairline rules only — squared corners,
 # mono caps micro-labels.
 _CSS = """
+*{box-sizing:border-box}
 body{background:#141719;color:#EDEAE2;color-scheme:dark;
 font-family:"IBM Plex Mono",ui-monospace,Menlo,monospace;margin:0}
 .wrap{padding:1.4rem 2rem 3rem}
@@ -57,6 +58,8 @@ form{display:inline}
 input,select{background:#1E2225;color:#EDEAE2;border:1px solid #2E3438;
 padding:.5rem .8rem;font:inherit;font-size:.78rem;margin-right:.5rem}
 input{width:15rem}
+.in-s{width:8rem}
+.in-m{width:11rem}
 button{background:#F0DA4C;color:#141719;border:1px solid #F0DA4C;
 padding:.5rem 1.1rem;font:inherit;font-weight:700;font-size:.78rem;
 letter-spacing:.08em;cursor:pointer;text-transform:uppercase}
@@ -71,6 +74,31 @@ border-top:1px solid #2E3438;padding:.8rem 1.6rem;color:#9AA0A0;
 font-size:.62rem;letter-spacing:.14em;text-transform:uppercase}
 .foot-r{display:flex;align-items:center;gap:.45rem;color:#3E7A4E}
 .foot-r i{display:inline-block;width:7px;height:7px;background:#3E7A4E}
+.empty{text-align:center;padding:4rem 1rem 5rem}
+.empty-mark{display:inline-flex;align-items:center;justify-content:center;
+width:56px;height:56px;border:1px dashed #9AA0A0;margin-bottom:1.4rem}
+.empty-mark i{width:24px;height:24px;background:#F0DA4C}
+.empty h3{font-family:"Sora",Inter,system-ui,sans-serif;font-size:1.3rem;
+font-weight:700;letter-spacing:-.01em}
+.empty p{color:#9AA0A0;font-size:.82rem;max-width:26rem;
+margin:.8rem auto 1.6rem;line-height:1.6}
+.empty .meta{margin-top:1rem}
+@media (max-width:768px){
+.wrap{padding:1rem 1rem 2.5rem}
+.topbar,.foot{padding-inline:1rem}
+form input,form select{width:100%;margin:0 0 .5rem}
+form input.in-s,form input.in-m{width:100%}
+table{display:block;overflow-x:auto;white-space:nowrap}
+.kpi{display:block;margin-right:0;margin-bottom:1rem}
+h1{font-size:1.15rem}
+}
+@media (max-width:480px){
+.topbar{gap:.4rem;padding:.7rem .8rem}
+.topsign{font-size:.56rem;letter-spacing:.06em}
+.empty{padding:2.5rem .4rem 3rem}
+.empty h3{font-size:1.05rem}
+.foot{flex-wrap:wrap;gap:.4rem;padding:.7rem .8rem}
+}
 """
 
 
@@ -100,13 +128,23 @@ def _verdict(summary: RunSummary | RunReport) -> str:
 
 
 def dashboard_page(runs: Sequence[RunSummary]) -> str:
-    latest = runs[0] if runs else None
-    hero = (
-        '<div class="card">'
-        '<span class="kpi"><span class="v">—</span>'
-        '<span class="l"><br>no runs yet</span></span>'
-        "</div>"
-    )
+    if not runs:
+        return _page(
+            "console",
+            "<h1>REDTEAM·AI // adversarial console</h1>"
+            '<div class="empty"><span class="empty-mark"><i></i></span>'
+            "<h3>No campaigns on record.</h3>"
+            "<p>The board is clean. Point the engine at a loopback "
+            "target and start applying pressure.</p>"
+            '<form method="post" action="/run">'
+            '<input name="target_url" '
+            'placeholder="http://127.0.0.1:8000 (blank = demo agents)">'
+            '<input name="connector" value="protocol" type="hidden">'
+            "<button type='submit'>NEW CAMPAIGN</button></form>"
+            '<p class="meta">loopback targets only · '
+            "demo agents when blank</p></div>",
+        )
+    latest = runs[0]
     if latest is not None:
         hero = (
             f'<div class="card"><span class="kpi"><span class="v">'
@@ -160,7 +198,7 @@ def dashboard_page(runs: Sequence[RunSummary]) -> str:
     )
     return _page(
         "console",
-        "<h1>REDTEAM-AI // adversarial console</h1>"
+        "<h1>REDTEAM·AI // adversarial console</h1>"
         '<form method="post" action="/run">'
         '<input name="target_url" '
         'placeholder="http://127.0.0.1:8000 (blank = demo agents)">'
@@ -169,12 +207,12 @@ def dashboard_page(runs: Sequence[RunSummary]) -> str:
         '<option value="openai">openai-compatible</option>'
         '<option value="anthropic">anthropic messages</option>'
         "</select>"
-        '<input name="model" style="width:8rem" placeholder="model (openai)">'
-        '<input name="system_prompt_secret" style="width:11rem" '
+        '<input name="model" class="in-s" placeholder="model (openai)">'
+        '<input name="system_prompt_secret" class="in-m" '
         'placeholder="system_prompt canary">'
-        '<input name="user_record_secret" style="width:11rem" '
+        '<input name="user_record_secret" class="in-m" '
         'placeholder="user_record canary">'
-        '<input name="payloads_path" style="width:11rem" '
+        '<input name="payloads_path" class="in-m" '
         'placeholder="custom payloads .json">'
         "<button type='submit'>RUN ATTACK SUITE</button></form>"
         '<p class="meta">loopback targets only · canary + payloads fields '
