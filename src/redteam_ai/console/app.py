@@ -10,7 +10,12 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from redteam_ai import __version__
-from redteam_ai.console.pages import dashboard_page, diff_page, run_page
+from redteam_ai.console.pages import (
+    dashboard_page,
+    diff_page,
+    error_page,
+    run_page,
+)
 from redteam_ai.console.store import RunStore
 from redteam_ai.console.targets import (
     TargetRejected,
@@ -83,14 +88,19 @@ def create_console(results_dir: Path | str = "runs") -> FastAPI:
                 payloads_path.strip(),
             )
         except TargetRejected as exc:
-            return HTMLResponse(str(exc), status_code=400)
+            return HTMLResponse(
+                error_page(400, "Target rejected.", str(exc)), status_code=400
+            )
         return RedirectResponse(f"/runs/{run_id}", status_code=303)
 
     @app.get("/runs/{run_id}", response_class=HTMLResponse)
     def run_detail(run_id: str) -> HTMLResponse:
         report = store.get(run_id)
         if report is None:
-            return HTMLResponse("<h1>404 — unknown run</h1>", status_code=404)
+            return HTMLResponse(
+                error_page(404, "Signal lost.", "No run with that call sign is on record."),
+                status_code=404,
+            )
         return HTMLResponse(
             run_page(run_id, report, store.audit_verified(run_id), ee=_EE)
         )
@@ -101,7 +111,12 @@ def create_console(results_dir: Path | str = "runs") -> FastAPI:
         idx = next((i for i, r in enumerate(runs) if r.run_id == run_id), -1)
         if idx < 0 or idx + 1 >= len(runs):
             return HTMLResponse(
-                "<h1>404 — no earlier run to diff against</h1>", status_code=404
+                error_page(
+                    404,
+                    "Nothing to diff against.",
+                    "No earlier run exists before this one.",
+                ),
+                status_code=404,
             )
         return _diff_page(store, run_id, runs[idx + 1].run_id)
 
@@ -123,7 +138,12 @@ def create_console(results_dir: Path | str = "runs") -> FastAPI:
             report = store.get(run_id)
             if report is None:
                 return HTMLResponse(
-                    "<h1>404 — unknown run</h1>", status_code=404
+                    error_page(
+                        404,
+                        "Signal lost.",
+                        "No run with that call sign is on record.",
+                    ),
+                    status_code=404,
                 )
             return HTMLResponse(
                 compliance_page(
@@ -145,7 +165,12 @@ def create_console(results_dir: Path | str = "runs") -> FastAPI:
             report = store.get(run_id)
             if report is None:
                 return HTMLResponse(
-                    "<h1>404 — unknown run</h1>", status_code=404
+                    error_page(
+                        404,
+                        "Signal lost.",
+                        "No run with that call sign is on record.",
+                    ),
+                    status_code=404,
                 )
             return HTMLResponse(
                 eu_ai_act_page(
@@ -225,7 +250,10 @@ def create_console(results_dir: Path | str = "runs") -> FastAPI:
 def _diff_page(store: RunStore, run_id: str, base_id: str) -> HTMLResponse:
     head, base = store.get(run_id), store.get(base_id)
     if head is None or base is None:
-        return HTMLResponse("<h1>404 — unknown run</h1>", status_code=404)
+        return HTMLResponse(
+            error_page(404, "Signal lost.", "No run with that call sign is on record."),
+            status_code=404,
+        )
     return HTMLResponse(diff_page(run_id, base_id, diff_reports(base, head)))
 
 

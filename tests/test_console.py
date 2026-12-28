@@ -98,6 +98,14 @@ def test_unknown_and_hostile_run_ids_404(client: TestClient) -> None:
     assert client.get("/runs/20250101-000000-deadbeef").status_code == 404
     assert client.get("/api/runs/20250101-000000-deadbeef").status_code == 404
     assert client.get("/api/runs/not-a-run-id").status_code == 404
+
+
+def test_error_page_is_styled(client: TestClient) -> None:
+    resp = client.get("/runs/20250101-000000-deadbeef")
+    assert resp.status_code == 404
+    assert "Signal lost." in resp.text
+    assert "ERR 404" in resp.text
+    assert 'class="empty"' in resp.text
     assert RunStore(Path(".")).get("../etc/passwd") is None
 
 

@@ -83,6 +83,12 @@ font-weight:700;letter-spacing:-.01em}
 .empty p{color:#9AA0A0;font-size:.82rem;max-width:26rem;
 margin:.8rem auto 1.6rem;line-height:1.6}
 .empty .meta{margin-top:1rem}
+.err-mark{border-color:#C23B2E}
+.err-mark i{background:#C23B2E}
+.empty .back{display:inline-block;margin-top:.6rem;padding:.5rem 1.1rem;
+border:1px solid #EDEAE2;font-size:.78rem;font-weight:700;
+letter-spacing:.08em;text-transform:uppercase;text-decoration:none}
+.empty .back:hover{color:#F0DA4C;border-color:#F0DA4C}
 @media (max-width:768px){
 .wrap{padding:1rem 1rem 2.5rem}
 .topbar,.foot{padding-inline:1rem}
@@ -116,6 +122,17 @@ def _page(title: str, body: str) -> str:
         f'<div class="foot">ENGINE v{escape(__version__)}'
         f'<span class="foot-r"><i></i>ALL SYSTEMS NOMINAL</span></div>'
         "</body></html>"
+    )
+
+
+def error_page(status: int, heading: str, detail: str) -> str:
+    return _page(
+        str(status),
+        f"<h1>ERR {status}</h1>"
+        '<div class="empty"><span class="empty-mark err-mark"><i></i></span>'
+        f"<h3>{escape(heading)}</h3>"
+        f"<p>{escape(detail)}</p>"
+        '<a class="back" href="/">RETURN TO CONSOLE</a></div>',
     )
 
 
