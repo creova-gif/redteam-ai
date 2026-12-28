@@ -21,6 +21,13 @@
   <img src="https://img.shields.io/badge/mypy-strict-F0DA6C?style=flat-square" alt="mypy strict" />
 </p>
 
+<p align="center">
+  <a href="https://creova-gif.github.io/redteam-ai/">Site</a> ·
+  <a href="https://creova-gif.github.io/redteam-ai/docs.html">Doctrine</a> ·
+  <a href="https://creova-gif.github.io/redteam-ai/pricing.html">Tiers</a> ·
+  <a href="https://creova-gif.github.io/redteam-ai/legal.html">Legal</a>
+</p>
+
 ## 00 / Instrument
 
 Runs a versioned suite of 60 categorized attack payloads (prompt leak,
@@ -146,6 +153,7 @@ not the tool.
 - `docs/api.md` — console JSON API reference
 - `docs/security-gate.md` — PR-gate workflow and the packaged Action
 - `docs/OPERATIONS.md` — deploy, monitor, back up, and roll back
+- `docs/DEMO.md` — five-minute demo, pilot structure, feedback paths
 - `docs/THREAT_MODEL.md` — STRIDE model and trust boundaries
 - `SECURITY.md` — disclosure policy
 - `CONTRIBUTING.md` — gates, conventions, open-core boundary
