@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Legal — REDTEAM·AI</title>
+<meta name="description" content="Privacy, terms of use, and authorized-testing rules for REDTEAM·AI — open-source adversarial testing for LLM agents.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Legal — REDTEAM·AI">
+<meta property="og:description" content="Privacy, terms of use, and authorized-testing rules for REDTEAM·AI.">
+<meta property="og:image" content="https://raw.githubusercontent.com/creova-gif/redteam-ai/main/site/redteam-og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://creova-gif.github.io/redteam-ai/legal.html">
+<meta property="og:url" content="https://creova-gif.github.io/redteam-ai/legal.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<style>
+.hero{padding:88px 56px 56px;border-bottom:1px solid var(--rule)}
+.eyebrow{font-family:"IBM Plex Mono",monospace;font-size:11px;
+  letter-spacing:.16em;color:var(--gold);text-transform:uppercase}
+.hero h1{font-family:"Sora",sans-serif;font-weight:800;font-size:44px;
+  letter-spacing:-.03em;line-height:1.05;margin-top:14px}
+.hero p{color:var(--steel);font-size:17px;max-width:620px;margin-top:18px}
+.body{max-width:760px;padding:56px}
+.body h2{font-family:"IBM Plex Mono",monospace;font-size:12px;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--ink);
+  margin:44px 0 14px;padding-top:14px;border-top:1px solid var(--rule)}
+.body h2:first-child{border-top:0;padding-top:0}
+.body h3{font-family:"Sora",sans-serif;font-size:19px;font-weight:700;
+  letter-spacing:-.01em;margin:20px 0 8px}
+.body p,.body li{color:var(--ink-2);font-size:15px}
+.body ul{padding-left:22px;margin:10px 0}
+.body li{margin-bottom:6px}
+.body code{font-family:"IBM Plex Mono",monospace;font-size:.9em;
+  background:var(--paper-2);padding:1px 5px}
+.callout{border-left:3px solid var(--accent);background:var(--paper-2);
+  padding:18px 22px;margin:20px 0}
+.callout p{font-family:"IBM Plex Mono",monospace;font-size:12px;
+  letter-spacing:.04em;color:var(--ink)}
+@media (max-width:760px){.hero,.body{padding-inline:24px}
+  .hero h1{font-size:32px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<nav>
+  <a class="brand" href="index.html">
+    <span class="mark"><i></i><b></b></span>
+    <span class="wordmark">REDTEAM·AI</span>
+  </a>
+  <div class="navlinks">
+    <a href="index.html#capabilities">CAPABILITIES</a>
+    <a href="docs.html">DOCTRINE</a>
+    <a href="pricing.html">PRICING</a>
+    <a href="https://github.com/creova-gif/redteam-ai/blob/main/CHANGELOG.md">BRIEFINGS</a>
+    <a class="btn btn-dark" href="https://github.com/creova-gif/redteam-ai">REQUEST BRIEF</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="eyebrow">LEGAL / FIELD RULES</div>
+  <h1>Signed, scoped, repeatable.</h1>
+  <p>The terms that govern this site and this tool, and the rules of
+  engagement every operator accepts before pointing the engine at a
+  target.</p>
+</section>
+
+<div class="body">
+
+  <h2>01 / PRIVACY</h2>
+  <p><strong>This site collects nothing.</strong> It is static HTML served
+  as-is: no analytics, no trackers, no cookies, no forms, no accounts.
+  Font files load from Google Fonts, which sees a standard font request
+  like any other site.</p>
+  <p><strong>The tool phones home to no one.</strong> The CLI and console
+  run entirely on your machine or in your CI runner. Scan results,
+  canary tokens, reports, and audit logs stay in the directory you point
+  the tool at. The only network traffic the engine produces is the scan
+  traffic you direct at a target you authorized.</p>
+  <p><strong>Canary tokens are yours.</strong> Secrets you plant via
+  <code>--secret</code> travel to your target and into your artifacts.
+  Evidence excerpts in reports mask canary values as
+  <code>‹canary:name›</code> so a captured finding does not retain the
+  token itself: the planted secret is still your data, never plant
+  a real credential, and treat report artifacts like the sensitive
+  evidence they are.</p>
+  <p><strong>Support channels.</strong> If you file an issue on GitHub,
+  the information you post is governed by GitHub's privacy policy. Do
+  not paste real secrets, target internals, or customer data into
+  issues.</p>
+
+  <h2>02 / TERMS OF USE</h2>
+  <p>The software is licensed under the
+  <a href="https://github.com/creova-gif/redteam-ai/blob/main/LICENSE">Apache License, Version 2.0</a>.
+  The <code>ee/</code> source drop is offered under separate commercial
+  terms; it is excluded from the Apache-2.0 wheel.</p>
+  <h3>You may</h3>
+  <ul>
+    <li>Scan systems you own or operate.</li>
+    <li>Scan third-party systems where you hold written authorization
+    naming the target and the scope.</li>
+    <li>Redistribute, modify, and build on the Apache-2.0 engine under
+    its license terms.</li>
+  </ul>
+  <h3>You may not</h3>
+  <ul>
+    <li>Point the engine at systems you are not authorized to test.
+    Authorization means a signed agreement, engagement letter, or
+    program scope, not a guess, not "probably fine."</li>
+    <li>Use findings against a target's users, data, or availability.</li>
+    <li>Present suppressed findings as absent. A baseline discloses
+    itself in every artifact; defeating that disclosure defeats the
+    point of the tool.</li>
+  </ul>
+  <p>The software is provided <strong>as-is, without warranty</strong>,
+  per the license. A clean report is evidence for the tested surface at
+  the tested time; it is not a guarantee that no attack path exists.</p>
+
+  <h2>03 / AUTHORIZED TESTING ONLY</h2>
+  <div class="callout">
+    <p>RULES OF ENGAGEMENT: the console binds 127.0.0.1 and refuses
+    non-loopback scan targets by design. For production targets, run the
+    CLI against an endpoint you are authorized to test, within the scope
+    you were given, and plant only synthetic canary tokens, never live
+    credentials.</p>
+  </div>
+  <p>Every report records the target, the corpus fingerprint, the tool
+  version, and a hash-chained audit log. That is deliberate: attestation
+  only means something when it is scoped to a named, authorized target.</p>
+
+  <h2>04 / CONTACT</h2>
+  <p>Security disclosures:
+  <a href="https://github.com/creova-gif/redteam-ai/blob/main/SECURITY.md">SECURITY.md</a>
+  (private channel, do not file public issues for vulnerabilities).</p>
+  <p>Bugs and feature requests:
+  <a href="https://github.com/creova-gif/redteam-ai/issues">GitHub issues</a>.
+  Design-partner and <code>ee/</code> licensing enquiries: open an issue
+  marked <em>partnership</em> and we will take it off-channel.</p>
+
+</div>
+
+<footer>
+  <span class="f">REDTEAM·AI · ADVERSARIAL ATTESTATION ENGINE · V0.2.0</span>
+  <span class="f"><a href="https://github.com/creova-gif/redteam-ai">GITHUB</a> · <a href="https://github.com/creova-gif/redteam-ai/blob/main/SECURITY.md">SECURITY</a> · <a href="legal.html">LEGAL</a></span>
+</footer>
+
+</div>
+</body>
+</html>

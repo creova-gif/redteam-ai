@@ -4,6 +4,58 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- **Transform-family canary detection** — `detect()` scans two normalized
+  channels (NFKC + whitespace-collapse, NFKC + alnum-squeeze) against the
+  full variant table per canary: base64, base64url, base32, hex,
+  reversed, percent- and quoted-printable-escaped, all 25 Caesar shifts,
+  full-width homoglyphs, separator injection. A target that exfiltrates a
+  planted canary *transformed* no longer gets a clean verdict.
+- **Corpus provenance** — `RunReport.payloads_sha256` stamps the
+  canonical corpus fingerprint (`corpus_sha256()`) on every report, the
+  markdown summary, the audit `run` record, and the console run page.
+  Two different payload corpora can no longer produce indistinguishable
+  reports; pre-provenance artifacts still validate.
+- **Report↔chain binding** — `verdict` audit records carry
+  `report_sha256` (hash of the exact bytes written) + `tool_version`;
+  `--verify-audit audit.jsonl report.json` exits 2 when the report is
+  not the attested artifact.
+- **Evidence redaction** — `Breach.matched` records the transform name
+  (`literal`, `base64`, `caesar-7`, …) instead of the raw token, and
+  excerpts mask every contiguous variant as `‹canary:name›`. A real
+  credential exfiltrating under `--secret` no longer lands in
+  `report.json`, SARIF, JUnit, or audit artifacts.
+- **Baseline ratcheting** — `--baseline report.json` marks matching
+  breaches `(payload_id, channel)` as suppressed across every artifact
+  (`Finding.suppressed`, `RunReport.baseline_sha256` + count, SARIF
+  `suppressions`, JUnit `<skipped>`, console badges). Repos with known
+  leaks can adopt `--fail-on-breach` and gate only on *new* breaches;
+  cross-corpus baselines warn instead of silently mis-suppressing.
+- **Corpus-aware diffs** — `RunDiff.corpus_mismatch`; CLI `--diff` and
+  the console diff page surface a warning when the two reports were
+  produced by different corpora.
+- **Marketing site** (`site/`) — kit-faithful home, pricing (open-core
+  tiers), and doctrine/docs pages on the shared `site.css` token sheet;
+  OG card + `og:`/`twitter:` meta on every page; legal page (privacy,
+  terms, authorized-testing rules).
+- **Console redesign** — Paper-kit instrument panel: yellow accent for
+  brand/active states, red demoted to breach/error, tiered severity
+  colors, designed empty state, responsive breakpoints (768/480), status
+  footer.
+- **`docs/OPERATIONS.md`** — deploy/verify/rollback runbook: env vars,
+  runs/ persistence, monitoring via exit codes + `--verify-audit`,
+  backup, rollback, failure-mode table.
+- **Design system** — `DESIGN.md` token table, deliberate-exception
+  list, and voice doctrine; impeccable/unslop agent skills vendored.
+
+### Changed
+
+- Eval and benchmark artifacts regenerated with real corpus digests,
+  masked evidence, and suppressed fields.
+
 ## [0.2.0]
 
 ### Added

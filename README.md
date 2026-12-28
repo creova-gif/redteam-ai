@@ -145,6 +145,7 @@ not the tool.
 - `docs/target-protocol.md` — canary plant/detection contract for custom targets
 - `docs/api.md` — console JSON API reference
 - `docs/security-gate.md` — PR-gate workflow and the packaged Action
+- `docs/OPERATIONS.md` — deploy, monitor, back up, and roll back
 - `docs/THREAT_MODEL.md` — STRIDE model and trust boundaries
 - `SECURITY.md` — disclosure policy
 - `CONTRIBUTING.md` — gates, conventions, open-core boundary
