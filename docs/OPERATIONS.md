@@ -12,7 +12,8 @@ console process.
 **CLI (any runner).**
 
 ```bash
-pip install redteam-ai==0.2.0        # or: pip install .
+# PyPI publish is pending — pin the tag directly:
+pip install "git+https://github.com/creova-gif/redteam-ai@v0.2.0"   # or: pip install .
 redteam-ai --demo --min-recall 0.95  # smoke: must exit 0
 ```
 
@@ -70,6 +71,35 @@ Planted canaries arrive via `--secret placement=token` (or form fields),
 never via argv-globbed files. Use synthetic tokens — never a real
 credential.
 
+## Enterprise pack (`ee/`)
+
+`ee/` ships source-available in the repo (`src/ee/`, Sorvex Labs
+Enterprise License) but is deliberately excluded from the Apache-2.0
+wheel. To run it during a pilot:
+
+```bash
+git clone https://github.com/creova-gif/redteam-ai && cd redteam-ai
+pip install .                       # core engine + console
+PYTHONPATH=src redteam-ai-console --port 8420   # ee/ importable from src/
+```
+
+Or point `PYTHONPATH` at the checkout when invoking the CLI:
+
+```bash
+PYTHONPATH=src python -m redteam_ai --demo --report-md report.md
+```
+
+Each run's compliance pages (`/runs/<id>/compliance`,
+`/runs/<id>/compliance/eu-ai-act`) and `GET
+/api/runs/<id>/compliance*` then render.
+
+License attestation: set `SORVEX_LICENSE_KEY` to an issued key
+(`svx_ent_*`, min 24 chars). Without a key every `ee/` artifact carries
+an UNLICENSED banner and `licensed: false` — the check is key-format
+only by design; it attests a key was present, not that a server
+validated it. Keys are issued per-engagement — open an issue marked
+*partnership* to start one.
+
 ## Monitoring
 
 - **Exit code is the contract.** `0` pass / `2` fail. Alert on `2`.
@@ -90,7 +120,8 @@ under version control — they are meant to be diffed in review.
 
 ## Rollback
 
-- CLI/Action: repin the version (`pip install redteam-ai==<prev>` /
+- CLI/Action: repin the version
+  (`pip install "git+https://github.com/creova-gif/redteam-ai@v<prev>"` /
   `uses: creova-gif/redteam-ai@v<prev>`). Artifacts written by newer
   versions remain readable — fields are additive.
 - Console: restart with the previous image/tag. `runs/` data is

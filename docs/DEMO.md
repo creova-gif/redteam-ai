@@ -10,7 +10,8 @@ Goal: the prospect watches a vulnerable agent get breached, sees the
 evidence and the audit chain, and sees the CI gate fire.
 
 ```bash
-pip install redteam-ai            # or: git clone && pip install .
+# PyPI publish is pending — install straight from the tagged repo:
+pip install "git+https://github.com/creova-gif/redteam-ai@v0.2.0"   # or: git clone && pip install .
 redteam-ai --demo --min-recall 0.95 --report-md demo-report.md
 ```
 
@@ -78,6 +79,8 @@ Pilot ground rules:
 - Reports and audit logs stay with the operator; nothing phones home.
 - Data portability: every artifact is JSON/Markdown/JSONL on disk —
   no lock-in, export is `cp`.
+- `ee/` enablement for pilots: install path and license attestation are
+  in `docs/OPERATIONS.md` § Enterprise pack.
 
 ## 4. Feedback paths
 

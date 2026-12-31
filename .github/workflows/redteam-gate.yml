@@ -24,3 +24,15 @@ jobs:
             report.md
             report.json
             audit.jsonl
+
+  # Exercises the packaged composite action (`uses: org/redteam-ai@v0`)
+  # end-to-end so partners never run an untested code path.
+  dogfood-action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./
+        with:
+          demo: "true"
+          fail-on-breach: "false"
+          min-recall: "0.95"
