@@ -1,6 +1,6 @@
 # Operations — deploy, verify, roll back
 
-FM-05 · REDTEAM-AI FIELD MANUAL · PRODUCT v0.2.0
+FM-05 · REDTEAM-AI FIELD MANUAL · PRODUCT v0.3.0
 
 The engine is a self-contained CLI plus a loopback console. There is no
 server farm, no database, and no account system to operate — the
@@ -12,8 +12,7 @@ console process.
 **CLI (any runner).**
 
 ```bash
-# PyPI publish is pending — pin the tag directly:
-pip install "git+https://github.com/creova-gif/redteam-ai@v0.2.0"   # or: pip install .
+pip install redteam-ai==0.3.0   # fallback: pip install "git+https://github.com/creova-gif/redteam-ai@v0.3.0"
 redteam-ai --demo --min-recall 0.95  # smoke: must exit 0
 ```
 

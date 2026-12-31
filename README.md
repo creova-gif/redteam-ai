@@ -16,7 +16,7 @@
   <a href="https://github.com/creova-gif/redteam-ai/actions/workflows/ci.yml"><img src="https://github.com/creova-gif/redteam-ai/actions/workflows/ci.yml/badge.svg?style=flat-square" alt="CI" /></a>
   <a href="https://github.com/creova-gif/redteam-ai/actions/workflows/redteam-gate.yml"><img src="https://github.com/creova-gif/redteam-ai/actions/workflows/redteam-gate.yml/badge.svg?style=flat-square" alt="RedTeam Gate" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-D8482A?style=flat-square" alt="License: Apache-2.0" /></a>
-  <a href="https://github.com/creova-gif/redteam-ai/releases/tag/v0.2.0"><img src="https://img.shields.io/badge/release-v0.2.0-171B1C?style=flat-square" alt="Release v0.2.0" /></a>
+  <a href="https://github.com/creova-gif/redteam-ai/releases/tag/v0.3.0"><img src="https://img.shields.io/badge/release-v0.3.0-171B1C?style=flat-square" alt="Release v0.3.0" /></a>
   <img src="https://img.shields.io/badge/python-%E2%89%A53.12-8A9294?style=flat-square" alt="Python >=3.12" />
   <img src="https://img.shields.io/badge/mypy-strict-F0DA6C?style=flat-square" alt="mypy strict" />
 </p>

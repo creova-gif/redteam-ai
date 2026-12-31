@@ -1,6 +1,6 @@
 # API Reference — console JSON surface
 
-FM-03 · REDTEAM-AI FIELD MANUAL · PRODUCT v0.2.0
+FM-03 · REDTEAM-AI FIELD MANUAL · PRODUCT v0.3.0
 
 Loopback only — `redteam-ai-console --port 8420` binds `127.0.0.1`; scan
 targets are additionally restricted to loopback (`console/targets.py`,

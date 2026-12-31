@@ -4,7 +4,7 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.3.0] - 2026-12-31
 
 ### Added
 
@@ -50,8 +50,23 @@ All notable changes to this project are documented here. The format follows
   backup, rollback, failure-mode table.
 - **Design system** — `DESIGN.md` token table, deliberate-exception
   list, and voice doctrine; impeccable/unslop agent skills vendored.
+- **Styled console error states** — every HTML 400/404 renders the kit
+  error page (ERR code, mark, call-sign copy, return link) instead of
+  bare markup; JSON API errors unchanged.
+- **Partner readiness docs** — `docs/DEMO.md` (five-minute demo, pilot
+  structure, feedback paths), `docs/READINESS.md` (gate-by-gate status
+  with evidence), Enterprise pack enablement in `docs/OPERATIONS.md`.
+- **Action dogfooding** — `dogfood-action` CI job exercises the packaged
+  composite action (`uses: ./`) so the published `@v0` path is verified
+  on every change.
+- **PyPI publish workflow** — `publish.yml` builds and publishes the
+  Apache-2.0 wheel on `v*` tags via OIDC trusted publishing.
 
 ### Changed
+
+- **Rebrand to Creova** — `SORVEX_LICENSE_KEY` → `REDTEAM_LICENSE_KEY`
+  (`rt_ent_*` key prefix); license, author, and product docs now read
+  Creova. Prior `svx_ent_*` keys are no longer accepted.
 
 - Eval and benchmark artifacts regenerated with real corpus digests,
   masked evidence, and suppressed fields.
