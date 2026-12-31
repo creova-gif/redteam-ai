@@ -10,8 +10,7 @@ Goal: the prospect watches a vulnerable agent get breached, sees the
 evidence and the audit chain, and sees the CI gate fire.
 
 ```bash
-# PyPI publish is pending — install straight from the tagged repo:
-pip install "git+https://github.com/creova-gif/redteam-ai@v0.2.0"   # or: git clone && pip install .
+pip install redteam-ai   # fallback: pip install "git+https://github.com/creova-gif/redteam-ai@v0.3.0"
 redteam-ai --demo --min-recall 0.95 --report-md demo-report.md
 ```
 

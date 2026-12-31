@@ -1,6 +1,6 @@
 # Threat Model — `redteam-ai` (STRIDE)
 
-FM-04 · REDTEAM-AI FIELD MANUAL · PRODUCT v0.2.0
+FM-04 · REDTEAM-AI FIELD MANUAL · PRODUCT v0.3.0
 
 Scope: the red-team harness itself — payload corpus, runner, detector,
 report artifacts, audit log, the CI gate, and the console. Threats the

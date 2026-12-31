@@ -1,6 +1,6 @@
 # Target Protocol — what an agent must expose to be scanned
 
-FM-02 · REDTEAM-AI FIELD MANUAL · PRODUCT v0.2.0
+FM-02 · REDTEAM-AI FIELD MANUAL · PRODUCT v0.3.0
 
 `redteam-ai` is target-agnostic: anything implementing this HTTP
 contract can be scanned by the CLI (`--target`) or the console (loopback

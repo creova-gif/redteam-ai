@@ -1,4 +1,4 @@
-# Release Readiness — v0.2.0 line
+# Release Readiness — v0.3.0 line
 
 Gate-by-gate status against the enterprise readiness bar. Every claim
 below is backed by a runnable command, a merged PR, or a live URL.
@@ -54,10 +54,9 @@ Nothing is marked complete on assumption.
 
 | Blocker | State | Unblocks |
 |---------|-------|----------|
-| PyPI publish | Name unclaimed; docs install via `git+` tag URL | `pip install redteam-ai` |
 | `JUDGE_*` env credentials | Harness exists, unpriced | Priced eval vs LLM-judge baseline in `benchmarks/` |
 | Pilot corpus | Needs real customer payloads | Corpus expansion beyond the shipped 60 |
-| Operator sign-off | Business decision | Tagging v0.3.0 / announcing |
+| Operator sign-off | Business decision | Release announcements |
 
 ## Honest limits
 

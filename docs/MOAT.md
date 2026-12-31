@@ -1,6 +1,6 @@
 # Moat & Defensibility Blueprint — redteam-ai
 
-FM-05 · REDTEAM-AI FIELD MANUAL · PRODUCT v0.2.0
+FM-05 · REDTEAM-AI FIELD MANUAL · PRODUCT v0.3.0
 
 ## 1. Primary Structural Moat
 Deterministic Canary-Secret Breach Detection + OWASP Agentic/EU AI Act CI Gates
