@@ -4,6 +4,15 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- `httpx2` added to dependencies so Starlette's `TestClient` no longer
+  emits a deprecation warning in `--demo`/benchmark output.
+- `publish.yml` tag glob narrowed to `vX.Y.Z` so moving the `v0` major
+  tag no longer fires a redundant publish run.
+
 ## [0.3.0] - 2026-12-31
 
 ### Added
