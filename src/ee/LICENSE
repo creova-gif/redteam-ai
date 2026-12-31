@@ -1,6 +1,6 @@
-Sorvex Labs Enterprise License (ee/)
+Creova Enterprise License (ee/)
 
-Copyright (c) 2026 Sorvex Labs. All rights reserved.
+Copyright (c) 2026 Creova. All rights reserved.
 
 The contents of this directory ("ee/") are the commercial, enterprise
 tier of RedTeam-AI. They are NOT licensed under Apache-2.0; all code
@@ -9,5 +9,5 @@ LICENSE.
 
 Files inside `ee/` are source-available for local development and
 testing only. Production use of any code inside `ee/` requires a valid
-SORVEX_LICENSE_KEY obtained under a separate commercial license
-agreement with Sorvex Labs.
+REDTEAM_LICENSE_KEY obtained under a separate commercial license
+agreement with Creova.

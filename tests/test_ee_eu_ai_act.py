@@ -132,7 +132,7 @@ def test_console_eu_ai_act_routes(tmp_path: Path) -> None:
 
 
 def test_full_corpus_licensed(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("SORVEX_LICENSE_KEY", "svx_ent_" + "k" * 20)
+    monkeypatch.setenv("REDTEAM_LICENSE_KEY", "rt_ent_" + "k" * 20)
     payloads = load_payloads()
     report = _report(*[_finding(p.id) for p in payloads])
     compliance = ee_eu.eu_ai_act_report(report, payloads)

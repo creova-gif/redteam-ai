@@ -8,7 +8,7 @@ version = "0.2.0"
 description = "Continuous adversarial testing for LLM agents — planted-canary detection with verifiable audit chains"
 readme = "README.md"
 license = {text = "Apache-2.0"}
-authors = [{name = "Sorvex Labs"}]
+authors = [{name = "Creova"}]
 keywords = ["llm", "red-teaming", "security", "agents", "prompt-injection"]
 classifiers = [
     "License :: OSI Approved :: Apache Software License",
