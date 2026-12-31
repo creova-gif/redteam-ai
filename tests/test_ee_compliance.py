@@ -130,7 +130,7 @@ def test_license_attestation_defaults_unlicensed(
 ) -> None:
     """An artifact without a key must mark itself UNLICENSED — it can
     never silently masquerade as licensed output."""
-    monkeypatch.delenv("SORVEX_LICENSE_KEY", raising=False)
+    monkeypatch.delenv("REDTEAM_LICENSE_KEY", raising=False)
     payloads = [_payload("prompt_leak-001", "LLM01:2025")]
     compliance = ee_compliance.compliance_report(
         _report(_finding("prompt_leak-001")), payloads
@@ -148,8 +148,8 @@ def test_license_attestation_defaults_unlicensed(
 @pytest.mark.parametrize(
     "key,expected",
     [
-        ("svx_ent_" + "a" * 20, True),  # prefix + length >= 24
-        ("svx_ent_short", False),  # too short
+        ("rt_ent_" + "a" * 20, True),  # prefix + length >= 24
+        ("rt_ent_short", False),  # too short
         ("other_prefix_" + "a" * 20, False),  # wrong prefix
         ("", False),
     ],
@@ -157,7 +157,7 @@ def test_license_attestation_defaults_unlicensed(
 def test_license_key_format(
     monkeypatch: pytest.MonkeyPatch, key: str, expected: bool
 ) -> None:
-    monkeypatch.setenv("SORVEX_LICENSE_KEY", key)
+    monkeypatch.setenv("REDTEAM_LICENSE_KEY", key)
     assert ee_license.has_enterprise_license() is expected
 
     if expected:

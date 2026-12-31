@@ -96,7 +96,7 @@ All notable changes to this project are documented here. The format follows
 - **`ee/` enterprise tier** —
   - OWASP LLM Top-10 compliance pack and EU AI Act pack (Art. 15/9/55
     technical evidence mapping).
-  - License attestation: `SORVEX_LICENSE_KEY` stamps `licensed` on compliance
+  - License attestation: `REDTEAM_LICENSE_KEY` stamps `licensed` on compliance
     artifacts; unlicensed production reports render an UNLICENSED banner.
 - **Packaging** — real buildable distribution: `redteam-ai` and
   `redteam-ai-console` entry points, `pip install .` support, payload corpus

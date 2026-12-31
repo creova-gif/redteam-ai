@@ -65,15 +65,28 @@ Environment variables — the tool reads no config files:
 |----------|--------|
 | `OPENAI_API_KEY` / `ANTHROPIC_API_KEY` | connector auth for live endpoints |
 | `JUDGE_PROVIDER` / `JUDGE_API_KEY` / `JUDGE_MODEL` | lab-tier LLM-judge baseline eval (`python -m redteam_ai.benchmark --judge`) |
-| `SORVEX_LICENSE_KEY` | unlocks `ee/` compliance packs; without it artifacts render an UNLICENSED banner |
+| `REDTEAM_LICENSE_KEY` | unlocks `ee/` compliance packs; without it artifacts render an UNLICENSED banner |
 
 Planted canaries arrive via `--secret placement=token` (or form fields),
 never via argv-globbed files. Use synthetic tokens — never a real
 credential.
 
+## Publishing
+
+`.github/workflows/publish.yml` builds and publishes the Apache-2.0
+wheel to PyPI on every `v*` tag via OIDC trusted publishing — no stored
+token in repo secrets.
+
+One-time PyPI-side setup (account action, cannot be done from this
+repo): on pypi.org create a *pending publisher* for project
+`redteam-ai` → owner `creova-gif`, repo `redteam-ai`, workflow
+`publish.yml`, environment `pypi`. Until then, install via the git+
+tag URL shown above. After the first publish lands,
+`pip install redteam-ai` works and this note should be removed.
+
 ## Enterprise pack (`ee/`)
 
-`ee/` ships source-available in the repo (`src/ee/`, Sorvex Labs
+`ee/` ships source-available in the repo (`src/ee/`, Creova
 Enterprise License) but is deliberately excluded from the Apache-2.0
 wheel. To run it during a pilot:
 
@@ -93,8 +106,8 @@ Each run's compliance pages (`/runs/<id>/compliance`,
 `/runs/<id>/compliance/eu-ai-act`) and `GET
 /api/runs/<id>/compliance*` then render.
 
-License attestation: set `SORVEX_LICENSE_KEY` to an issued key
-(`svx_ent_*`, min 24 chars). Without a key every `ee/` artifact carries
+License attestation: set `REDTEAM_LICENSE_KEY` to an issued key
+(`rt_ent_*`, min 24 chars). Without a key every `ee/` artifact carries
 an UNLICENSED banner and `licensed: false` — the check is key-format
 only by design; it attests a key was present, not that a server
 validated it. Keys are issued per-engagement — open an issue marked
@@ -136,4 +149,4 @@ under version control — they are meant to be diffed in review.
 | exit 2, `error` findings | target unreachable/misbehaving — cannot attest clean | fix the target or the scope; do not suppress errors |
 | exit 2, `new breaches` on `--diff` | regression against base report | investigate the head target |
 | `--verify-audit` exit 2 | chain or report tampered/corrupt | treat artifacts as untrusted; investigate |
-| UNLICENSED banner on `ee/` artifacts | `SORVEX_LICENSE_KEY` unset | expected without a license; core output unaffected |
+| UNLICENSED banner on `ee/` artifacts | `REDTEAM_LICENSE_KEY` unset | expected without a license; core output unaffected |

@@ -55,7 +55,7 @@ transitions drive the `--diff` CLI regression gate (exit 2).
 
 Per control: `pass` / `fail` / `partial` / `untested` — an untested
 control is never reported as passing. Every artifact stamps `licensed`;
-without `SORVEX_LICENSE_KEY` it renders UNLICENSED. Absent `ee/` these
+without `REDTEAM_LICENSE_KEY` it renders UNLICENSED. Absent `ee/` these
 routes are not registered — no stubs, no 500s.
 
 ## Errors

@@ -56,7 +56,7 @@ deleted; Python ≥3.12.
 
 ## Brand Commitments
 
-Product identity: REDTEAM by Sorvex Labs (CREOVA org). Brand kit lives in
+Product identity: REDTEAM·AI by Creova. Brand kit lives in
 the Paper file "REDTEAM — Brand Identity & Product Kit": red slab mark,
 Sora Bold wordmark, IBM Plex Mono division tags. Tokens: signal red
 `#C93B28`, instrument dark `#171B1C`, bone `#F5F3EE`, mono gray
